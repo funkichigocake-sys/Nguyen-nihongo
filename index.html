@@ -153,12 +153,12 @@ h2, h3 { margin: 0; text-wrap: balance }
 .cats button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, var(--card)); box-shadow: inset 0 0 0 1.5px var(--accent) }
 .lvchip { font: 700 var(--t-xs) var(--font-jp); color: var(--muted) }
 /* ことばのカード */
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s4) var(--s4) var(--s5); display: flex; flex-direction: column; gap: var(--s2); align-items: center; text-align: center; touch-action: pan-y; user-select: none }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: var(--s3) var(--s4) var(--s4); display: flex; flex-direction: column; gap: var(--s2); align-items: center; text-align: center; touch-action: pan-y; user-select: none }
 .count { align-self: stretch; display: flex; justify-content: space-between; align-items: center; font: 700 var(--t-sm) var(--font-ui); color: var(--muted); font-variant-numeric: tabular-nums }
 .pbar { align-self: stretch; height: 6px; border-radius: 3px; background: var(--soft); overflow: hidden }
 .pbar i { display: block; height: 100%; background: var(--accent); border-radius: 3px }
 .badge { display: inline-flex; align-items: center; gap: 4px; font: 800 var(--t-xs) var(--font-jp); color: var(--ok); background: var(--ok-bg); padding: 3px 9px; border-radius: 99px }
-.word-art { width: 148px; height: 148px; margin: var(--s2) 0 }
+.word-art { width: 112px; height: 112px; margin: var(--s1) 0 } /* 2026-11-30 148→112（カードが1画面に入るように） */
 .kanji { font-family: var(--font-jp); font-size: var(--t-md); color: var(--muted) }
 .main { font-family: var(--font-jp); font-weight: 900; font-size: clamp(1.75rem, 8vw, 2.4rem); line-height: 1.35; overflow-wrap: anywhere; min-width: 0; max-width: 100% }
 .main rt { font-size: .38em; font-weight: 500; color: var(--muted) }
@@ -518,6 +518,20 @@ body.has-sheet { padding-bottom: calc(var(--nav-h, 65px) + var(--sheet-h, 0px) +
 .code { width: 100%; border-radius: var(--r-sm); border: 1.5px solid var(--line); background: var(--soft); color: var(--fg); font: 600 .78rem/1.4 ui-monospace, Menlo, Consolas, monospace; padding: 8px 10px; word-break: break-all; resize: vertical }
 .xmsg { margin: 0; padding: 8px 12px; border-radius: var(--r-sm); font: 700 var(--t-sm)/1.45 var(--font-jp) }
 .xmsg.ng { color: var(--ng); background: var(--ng-bg) } .xmsg.ok { color: var(--ok); background: var(--ok-bg) }
+/* 2026-11-30 1画面で学ぶ: 問題に答えている間（チャレンジ・ランダム・練習・模擬・ことばのテスト・大阪弁）は下のタブを隠す。やめるのは上の帯の「もどる」 */
+body.in-session { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)) }
+body.in-session .nav { display: none }
+body.in-session .ansheet { bottom: 0; padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); max-height: 55vh; max-height: min(55dvh, calc(100dvh - var(--head-h) - 16px)) }
+body.in-session.has-sheet { padding-bottom: calc(var(--sheet-h, 0px) + 16px) }
+body.in-session .wrap { padding-block: var(--s3) var(--s4); gap: var(--s3) }
+body.in-session .stack.lg { gap: var(--s3) }
+body.in-session .quiz-q { padding: var(--s3) }
+body.in-session .choice { min-height: 52px; padding: 6px 12px }
+body.in-session .mark { min-height: 50px; padding: 6px 12px }
+/* 会話を聞く: 自分の地方（📍・濃い）・となりの地方（📍） */
+.chips button.pin { border-color: var(--brand) }
+.chips button.pin.me:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--brand) 12%, var(--card)) }
+.chips .pin-ic { margin-right: 2px }
 </style>
 
 <header class="head" id="head"><div class="head-in" id="head-in"></div></header>
@@ -939,8 +953,9 @@ const R = '#d7001a', Y = '#f5c400', K = '#1a1a1a', B = '#1f5fbf', GR = '#00843d'
 // 部品
 const head = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" class="w"/>`;
 const bust = (x, y) => `${head(x, y)}<path d="M${x - 10} ${y + 19}v-4a10 10 0 0 1 20 0v4" class="a"/>`; // 胸から上の人
-const man = (x, y) => `${head(x, y, 4)}<path d="M${x} ${y + 4}v12M${x} ${y + 16}l-4 9M${x} ${y + 16}l4 9M${x - 6} ${y + 9}h12"/>`; // 立っている人（線）
-const bowMan = (x, y) => `<g class="mv">${head(x + 13, y + 9, 4)}<path d="M${x} ${y + 16}l9-9M${x + 8} ${y + 8}l2 9"/></g><path d="M${x} ${y + 16}l-2 12M${x} ${y + 16}l3 12"/>`; // おじぎ（腰から前に倒れる）
+// 2026-11-30: 線だけの人は細くて分かりにくい → 体を塗った太い人に（大きさ・位置は前と同じ）
+const man = (x, y) => `${head(x, y, 4.5)}<path d="M${x - 5} ${y + 17}v-6a5 5 0 0 1 10 0v6z" class="a"/><path d="M${x - 2.5} ${y + 17}l-1.5 8M${x + 2.5} ${y + 17}l1.5 8" stroke-width="3"/>`; // 立っている人
+const bowMan = (x, y) => `<g class="mv"><rect x="${x - 1}" y="${y + 12.5}" width="12" height="7" rx="3.5" class="a" transform="rotate(-42 ${x} ${y + 16})"/>${head(x + 13.5, y + 5.5, 4.5)}<path d="M${x + 8} ${y + 10}l3 8" stroke-width="3"/></g><path d="M${x} ${y + 16}l-2 12M${x} ${y + 16}l3 12" stroke-width="3"/>`; // おじぎ（腰から前に倒れる）
 const runner = (x, y, c) => `<g stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="${x + 5}" cy="${y}" r="3" fill="${c}" stroke="none"/><path d="M${x + 3} ${y + 5}l-3 9 6 4-1 8M${x} ${y + 14}l-7 5M${x + 3} ${y + 6}l7 3 3-3M${x + 3} ${y + 6}l-6 4"/></g>`;
 const walker = (x, y, c) => `<g stroke="${c}" stroke-width="3" fill="none" stroke-linecap="round"><circle cx="${x}" cy="${y}" r="3" fill="${c}" stroke="none"/><path d="M${x} ${y + 5}v10l-4 8M${x} ${y + 15}l4 8M${x - 5} ${y + 9}l5-3 5 4"/></g>`;
 const bubble = (x, y, w, h) => `<path d="M${x} ${y}h${w}v${h}h-${w - 8}l-5 5v-5h-${3}z" class="w"/>`;
@@ -973,13 +988,13 @@ const ICONS = {
   excuse: ['pop', `${bust(20, 22)}<path d="M30 30l6-18" stroke-width="3"/><circle cx="37" cy="10" r="3" class="a"/><path d="M8 14q-2 4 0 6 2-2 0-6" class="a"/>`],
   ok: ['nod', `${bust(18, 20)}<circle cx="35" cy="14" r="9" class="a"/>${check(35, 14, 0.8)}`],
   dunno: ['pop', `${bust(18, 20)}<path d="M31 10a5 5 0 1 1 6 5c-2 1-2 2-2 4M35 23v1" stroke-width="3"/>`],
-  again: ['pop', `<path d="M10 22a10 10 0 0 1 20 0c0 6-6 7-6 13a5 5 0 0 1-9 2" class="a"/><path d="M16 22a4 4 0 0 1 8 0"/><path d="M42 18a8 8 0 1 1-4-7" stroke-width="3"/><path d="M39 5l0 6-6 0"/>`],
+  again: ['pop', `<path d="M8 20a11 11 0 0 1 22 0c0 7-7 8-7 15a5.5 5.5 0 0 1-10 3" class="a" stroke-width="3"/><path d="M14 20a5 5 0 0 1 10 0c0 3-3 4-3 6"/><path d="M45 20a8 8 0 1 1-3-7" stroke-width="3.5"/><path d="M43 6v7h-7" stroke-width="3.5"/>`], // 2026-11-30 耳と「もう一回」の矢印を太く
   break: ['pop', `<path d="M10 20h22v10a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" class="a"/><path d="M32 23h4a4 4 0 0 1 0 8h-4M6 42h30M16 6q-2 4 0 8M24 6q-2 4 0 8"/>`],
   dayoff: ['pop', cal(`<circle cx="30" cy="30" r="6" class="a"/><path d="M14 26h6M14 33h6"/>`)],
   done: ['pop', `<rect x="10" y="8" width="28" height="34" rx="3" class="w"/><path d="M18 6h12v6h-12z" class="a"/>${check(24, 26, 1.1)}`],
-  leave: ['pop', `<path d="M24 6h16v36H24" class="w"/>${man(14, 14)}${arrowR(18, 30, 0)}<path d="M4 30h14m-5-5 5 5-5 5"/>`],
-  slow: ['pop', `<path d="M8 34a14 12 0 0 1 28 0z" class="a"/><path d="M14 26l6 8M22 22v12M30 26l-6 8M36 30q6-2 6-8l-4 1M8 34l-2 4M34 34l2 4"/>`],
-  late: ['shake', `${clock(32, 16, 10)}${runner(6, 22, 'currentColor')}`],
+  leave: ['pop', `<path d="M31 6h13v36H31" class="w" stroke-width="3"/>${man(12, 14)}<path d="M19 26h9m-4-4 4 4-4 4" stroke-width="3"/>`], // 2026-11-30 人と矢印が重ならないように
+  slow: ['pop', `<path d="M4 39h31c5 0 8-3 8-8v-7" class="w" stroke-width="3"/><circle cx="22" cy="27" r="11" class="a" stroke-width="3"/><path d="M17 27a5 5 0 1 0 5-5"/><path d="M40 24l-3-8M45 24l1-8" stroke-width="2.5"/><circle cx="37" cy="15" r="2" fill="currentColor"/><circle cx="46" cy="15" r="2" fill="currentColor"/>`], // 2026-11-30 かたつむり（ゆっくり）を はっきり
+  late: ['shake', `<circle cx="24" cy="26" r="15" class="w" stroke-width="3"/><path d="M24 16v10l7 5" stroke="${R}" stroke-width="3.5"/><path d="M8 14a7 7 0 0 1 9-7M40 14a7 7 0 0 0-9-7" class="a" stroke-width="3"/><path d="M13 40l-3 4M35 40l3 4" stroke-width="3"/>`], // 2026-11-30 走る人（細い）→ 赤い針の目ざまし時計
   overtime: ['pop', `${clock(20, 26, 13)}<path d="M38 6a7 7 0 1 0 5 11 6 6 0 0 1-5-11z" class="a"/>`],
   salary: ['pop', `<rect x="6" y="14" width="36" height="24" rx="2" class="w"/><path d="M6 14l18 12 18-12"/>${yen(34, 34)}`],
   check: ['pop', `<circle cx="20" cy="20" r="11" class="w"/><path d="M28 28l12 12" stroke-width="4"/>${check(20, 20, 0.8)}`],
@@ -1003,7 +1018,7 @@ const ICONS = {
   fire: ['shake', `${house(24, 26)}${flame(24, 22, 1.1)}`],
   quake: ['shake', `<g class="mv">${house(24, 24)}</g><path d="M4 18q3 3 0 6M44 18q-3 3 0 6M4 30q3 3 0 6M44 30q-3 3 0 6M8 44h32"/>`],
   runaway: ['pop', `${runner(6, 12, 'currentColor')}<path d="M26 26h16m-6-6 6 6-6 6" stroke-width="3.5"/>`],
-  sos: ['blink', `${head(24, 20, 5)}<path d="M24 25v10l-5 8M24 35l5 8M24 28l-10-12M24 28l10-12"/><path d="M8 6l4 4M40 6l-4 4M24 2v4" stroke="${R}" stroke-width="3"/>`],
+  sos: ['blink', `${head(24, 17, 5)}<path d="M18 38v-10a6 6 0 0 1 12 0v10z" class="a"/><path d="M19 26l-8-12M29 26l8-12" stroke-width="3.5"/><path d="M21 38l-2 7M27 38l2 7" stroke-width="3"/><path d="M5 8l4 3M43 8l-4 3M24 2v4M4 21h5M44 21h-5" stroke="${R}" stroke-width="3"/>`], // 2026-11-30 両手を上げる人（体を塗る）
   injury: ['pop', `<g transform="rotate(-35 24 24)"><rect x="6" y="17" width="36" height="14" rx="7" class="w"/><rect x="18" y="17" width="12" height="14" class="a"/></g><circle cx="22" cy="24" r="1" fill="currentColor"/><circle cx="26" cy="22" r="1" fill="currentColor"/>`],
   helmet: ['pop', `<path d="M8 32a16 16 0 0 1 32 0z" fill="${Y}"/><path d="M8 32a16 16 0 0 1 32 0M4 32h40v4H4zM24 16v10M18 18l2 8M30 18l-2 8"/>`],
   noflame: ['pop', ban(flame(24, 28, 0.9).replace(`fill="${R}"`, `fill="${K}"`))],
@@ -1053,9 +1068,9 @@ const ICONS = {
   fine: ['pop', `<path d="M16 22v18h18a4 4 0 0 0 4-4l2-10a4 4 0 0 0-4-4h-8v-8a4 4 0 0 0-8 0z" class="a"/><path d="M8 22h8v18H8z" class="w"/>`],
   wait: ['pop', `<path d="M12 40V18a3 3 0 0 1 6 0v-6a3 3 0 0 1 6 0v8-10a3 3 0 0 1 6 0v12-6a3 3 0 0 1 6 0v14c0 6-4 10-10 10h-4c-6 0-10-4-10-10z" class="a"/>${clock(38, 10, 7)}`],
   please: ['pop', `<path d="M4 40h8l10-4h14a3 3 0 0 0 0-6H24" class="a"/><path d="M12 40V30h6l8 2"/><path d="M22 14h16v6a8 8 0 0 1-16 0z" class="w"/><path d="M38 15h3a2.5 2.5 0 0 1 0 5h-3M27 4q-2 3 0 6M33 4q-2 3 0 6"/>`],
-  onegai: ['bow', `<g class="mv">${hands}</g><path d="M14 44h20"/>`],
+  onegai: ['bow', `<g class="mv"><path d="M24 7c-3 0-5 3-6 8l-3 13 4 6h10l4-6-3-13c-1-5-3-8-6-8z" class="a" stroke-width="3"/><path d="M24 9v24" stroke-width="2.5"/></g><path d="M18 34l-3 9M30 34l3 9" stroke-width="3"/><path d="M12 44h24" stroke-width="3"/>`], // 2026-11-30 合わせた手を太く・手首も
   really: ['pop', face('M20 31a4 5 0 0 0 8 0a4 5 0 0 0-8 0z', `<path d="M40 6v8M40 18v1M44 6l-1 8" stroke="${R}" stroke-width="3"/>`)],
-  itadakimasu: ['bow', `<path d="M8 30h32a16 14 0 0 1-32 0z" class="a"/><path d="M14 28l12-22M20 28l12-20"/><g class="mv"><path d="M34 6l6 10M38 4l4 10" stroke-width="0"/></g>`],
+  itadakimasu: ['bow', `<path d="M14 5l11 19M21 3l9 21" stroke-width="3"/><path d="M12 26a12 8 0 0 1 24 0" class="w" stroke-width="2.5"/><path d="M6 26h36a18 15 0 0 1-36 0z" class="a" stroke-width="3"/><path d="M18 43h12" stroke-width="3"/>`], // 2026-11-30 ごはん（白）・おわん・おはしを太く
   gochisou: ['pop', `<path d="M8 28h32a16 14 0 0 1-32 0z" class="w"/><path d="M6 24h36" stroke-width="3"/><path d="M24 14c-2-3-7-1-5 3l5 5 5-5c2-4-3-6-5-3z" class="a"/>`],
   sugoi: ['pop', `<path d="M24 4l5 12 13 1-10 8 4 13-12-7-12 7 4-13-10-8 13-1z" class="a"/><path d="M6 6l3 3M42 6l-3 3M6 42l3-3"/>`],
   yabai: ['shake', face('M18 31q3-3 6 0t6 0', `<path d="M38 6q-4 6 0 8 4-2 0-8" fill="${B}" stroke="none"/><path d="M14 16l6 2M34 16l-6 2"/>`)],
@@ -1077,8 +1092,8 @@ const ICONS = {
   gachi: ['pop', `<path d="M14 22a4 4 0 0 1 8 0v-2a4 4 0 0 1 8 0 4 4 0 0 1 8 0v12c0 6-4 10-10 10h-6c-6 0-8-4-8-10z" class="a"/><path d="M14 24h-2a3 3 0 0 0 0 6h2M22 20v6M30 20v6"/><path d="M10 6l3 6M24 4v6M38 6l-3 6" stroke="${R}" stroke-width="2.5"/>`],
   bimyou: ['pop', face('M16 31q2-3 4 0t4 0 4 0 4 0', '<path d="M14 16h8M28 18h6"/>')],
   toriaezu: ['pop', `<path d="M4 42h12v-8h12v-8h12v-8" class="w"/><path d="M10 34V14l10 4-10 4" class="a"/>`],
-  shindoi: ['pop', `${head(26, 16, 5)}<path d="M26 21l-4 10-6 10M22 31l6 10M24 24l-8 6"/><rect x="6" y="4" width="22" height="8" rx="2" class="a"/><path d="M16 12v4"/><path d="M36 14q-3 5 0 7 3-2 0-7" fill="${B}" stroke="none"/>`],
-  darui: ['pop', `<path d="M4 38h40"/>${head(10, 30, 5)}<path d="M15 32h22l4 6M26 32l-4 6"/><path d="M28 8h6l-6 6h6M36 18h4l-4 4h4" stroke-width="2"/>`],
+  shindoi: ['pop', `<rect x="8" y="4" width="32" height="12" rx="2" class="a" stroke-width="3"/>${head(24, 22, 4.5)}<path d="M19 40v-8a5 5 0 0 1 10 0v8z" class="a"/><path d="M19 31l-3-15M29 31l3-15" stroke-width="3"/><path d="M21 40l-2 5M27 40l2 5" stroke-width="3"/><path d="M40 22q-3 5 0 7 3-2 0-7" fill="${B}" stroke="none"/>`], // 2026-11-30 重い箱を持ち上げる人
+  darui: ['pop', `<path d="M4 40h40" stroke-width="3"/>${head(11, 32, 5)}<rect x="16" y="29" width="21" height="9" rx="4.5" class="a"/><path d="M37 35h6M37 31l5-3" stroke-width="3"/><path d="M26 6h7l-7 7h7M36 16h5l-5 5h5" stroke-width="2.5"/>`], // 2026-11-30 ねころぶ人（体を塗る）
   bucchake: ['pop', `${bust(14, 22)}${bubble(24, 6, 20, 16)}<path d="M34 10v6M34 19v.5" stroke="${R}" stroke-width="3"/>`],
   tenparu: ['shake', face('M20 32q4 3 8 0', `<path d="M15 21a3 3 0 1 1 3 3M27 21a3 3 0 1 1 3 3"/><path d="M8 8q4-4 8 0M32 8q4-4 8 0" stroke="${R}"/>`)],
   guguru: ['pop', `<rect x="12" y="4" width="24" height="40" rx="4" class="w"/><circle cx="23" cy="20" r="6" class="a"/><path d="M27 25l5 5" stroke-width="3"/><path d="M18 36h12"/>`],
@@ -1118,7 +1133,8 @@ Object.assign(ICONS, {
   ...Object.fromEntries([[1, '#c8803e'], [2, '#c3cad4'], [3, '#f2c230']].map(([t, c]) => [`tr-${t}`, ['pop', `<path d="M14 6h20v11a10 10 0 0 1-20 0z" fill="${c}"/><path d="M14 9H8v3a7 7 0 0 0 7 7M34 9h6v3a7 7 0 0 1-7 7"/><path d="M24 27v6" stroke-width="3"/><path d="M16 33h16l2 9H14z" fill="${c}"/><path d="M19 10v6" stroke="#ffffff" stroke-opacity=".75"/>${t >= 2 ? '<path d="M18 37.5h12"/>' : ''}${t >= 3 ? '<path d="M24 1.5v2M28.5 3l-1 1.5M19.5 3l1 1.5"/>' : ''}`]])),
 });
 // 言葉ごとの絵は src/data.js（各語の icon）。分類の絵（タイル）
-const CAT_ICON = { work: 'gowork', safety: 'danger', life: 'konbini', talk: 'agree' };
+// 2026-11-30: しごと = かばん（出勤の絵は小さくて分かりにくい）、かいわ = 2つの吹き出し
+const CAT_ICON = { work: 'ui-job', safety: 'danger', life: 'konbini', talk: 'ui-conv' };
 
 function iconSvg(key, label = '') {
   const it = ICONS[key];
@@ -135003,7 +135019,7 @@ Tシャツ	てぃーしゃつ	áo phông	4	生	n	6	ji,5d,5e,5f,5g
 
 return { VOCAB, VOCAB_IDS };
 })();
-const { inAppBrowser, exportCode, importCode, playSfx, SFX, romaToKana, searchKana, VCATS, vocabEntries, rubyWord, dictSearch, dictFilter, vocabQuestion, makeVocabQuiz, moraCount, SPEED_TARGET, SPEED_MEASURED, RATE_MIN, RATE_MAX, clampRate, examRate, SPEED_STEPS, SLOW, SPEED_KEYS, speedLevel, speedPick, setSpeed, playRate, ttsRate, normLvs, levelsPool, toggleLv, TROPHY_SECS, EXTRA_TROPHIES, trophyProgress, bump, bestOf, markOpen, countMix, markSeen, weekends, qStatus, pickNext, pickMany, PICK_W, LV_TO_JLPT, SKILL_JLPT, OSAKA_JLPT, KIND_ORDER, allItems, levelPool, kindsOf, progressOf, TROPHY_TIERS, trophyTier, OVERALL_TROPHIES, awardTrophies, readBack, menuUnit, stepCount, countClip, osakaQuiz, YK_COUNTS, YK_CONDIMENT, YK_TO, YK_END, YK_END_TEXT, SHOPS, GOALS, XP_OK, XP_NG, XP_SESSION, XP_CHALLENGE, XP_HEARD, BADGES, defaultGame, parseGame, dayKey, dayNum, numKey, todayCount, streak, xpNeed, levelInfo, gainXp, review, isDue, recordPlay, goalJustCleared, setGoal, markHeard, regionOfConv, heardRegions, awardBadges, makeChallenge, makeItem, convDefault, convList, convCats, convNeighbor, convScript, CONV_RATES, speakerSegments, quietNear, STORE_KEY, LEVELS, CATS, REGS, TALKS, REGIONS, RULES, MIXED, levelOk, weakPool, trickPool, setLast, QUIZ_LEN, answerText, oftenMissed, qView, pickVariant, JOBS, JLPT, EXAMS, QTYPES, PASS_HINT, setProfile, suggestJlpt, examLabel, parseRich, plainText, examQuestions, examTypes, shuffleOrder, makePractice, makeMock, remainingMs, scoreMock, recordMock, examSummary, similarMeaning, defaultState, wordsFor, choiceCount, quizDir, makeQuestion, makeQuiz, setLearned, recordAnswer, setPrefs, summary, serialize, parseState, shuffle } = (() => {
+const { USER_REGIONS, SLUG_REGION, regionRank, sortCatsByRegion, YK_REGION, ykConvOk, inAppBrowser, exportCode, importCode, playSfx, SFX, romaToKana, searchKana, VCATS, vocabEntries, rubyWord, dictSearch, dictFilter, vocabQuestion, makeVocabQuiz, moraCount, SPEED_TARGET, SPEED_MEASURED, RATE_MIN, RATE_MAX, clampRate, examRate, SPEED_STEPS, SLOW, SPEED_KEYS, speedLevel, speedPick, setSpeed, playRate, ttsRate, normLvs, levelsPool, toggleLv, TROPHY_SECS, EXTRA_TROPHIES, trophyProgress, bump, bestOf, markOpen, countMix, markSeen, weekends, qStatus, pickNext, pickMany, PICK_W, LV_TO_JLPT, SKILL_JLPT, OSAKA_JLPT, KIND_ORDER, allItems, levelPool, kindsOf, progressOf, TROPHY_TIERS, trophyTier, OVERALL_TROPHIES, awardTrophies, readBack, menuUnit, stepCount, countClip, osakaQuiz, YK_COUNTS, YK_CONDIMENT, YK_TO, YK_END, YK_END_TEXT, SHOPS, GOALS, XP_OK, XP_NG, XP_SESSION, XP_CHALLENGE, XP_HEARD, BADGES, defaultGame, parseGame, dayKey, dayNum, numKey, todayCount, streak, xpNeed, levelInfo, gainXp, review, isDue, recordPlay, goalJustCleared, setGoal, markHeard, regionOfConv, heardRegions, awardBadges, makeChallenge, makeItem, convDefault, convList, convCats, convNeighbor, convScript, CONV_RATES, speakerSegments, quietNear, STORE_KEY, LEVELS, CATS, REGS, TALKS, REGIONS, RULES, MIXED, levelOk, weakPool, trickPool, setLast, QUIZ_LEN, answerText, oftenMissed, qView, pickVariant, JOBS, JLPT, EXAMS, QTYPES, PASS_HINT, setProfile, suggestJlpt, examLabel, parseRich, plainText, examQuestions, examTypes, shuffleOrder, makePractice, makeMock, remainingMs, scoreMock, recordMock, examSummary, similarMeaning, defaultState, wordsFor, choiceCount, quizDir, makeQuestion, makeQuiz, setLearned, recordAnswer, setPrefs, summary, serialize, parseState, shuffle } = (() => {
 // 画面に依存しない処理（レベル絞り込み・クイズ作成・記録）。すべて入力を変更しない純粋関数。
 const STORE_KEY = 'nihongo-viet:v1';
 const LEVELS = [1, 2, 3];
@@ -135197,6 +135213,7 @@ function parseState(text) {
     if (JOBS.some((j) => j.id === o.profile.job)) profile.job = o.profile.job;
     profile.done = o.profile.done === true;
     if (profile.job && SHOPS[profile.job] && SHOPS[profile.job].includes(o.profile.shop)) profile.shop = o.profile.shop;
+    if (USER_REGIONS.some((r) => r.id === o.profile.region)) profile.region = o.profile.region; // 2026-11-30 住んでいる地域（古いデータには無い）
   }
   const mocks = {};
   if (o.mocks && typeof o.mocks === 'object') {
@@ -135231,11 +135248,55 @@ function toggleLv(lvs, lv) {
 // 最初の質問（レベルと仕事）。job は JOBS の id か null（まだ決まっていない）
 // shop: 仕事の中のお店の種類（2026-11-30: 外食業の「焼き鳥屋」。選ぶとホームに焼き鳥屋コース）。その仕事に無いお店は付けない
 const SHOPS = { gaishoku: ['yakitori'] };
-function setProfile(state, { level, job, shop }) {
+// region: 住んでいる地域（2026-11-30。USER_REGIONS の id。えらばない＝付けない）
+function setProfile(state, { level, job, shop, region }) {
   const ok = JOBS.some((j) => j.id === job);
   const profile = { job: ok ? job : null, done: true };
   if (ok && SHOPS[job] && SHOPS[job].includes(shop)) profile.shop = shop;
+  if (USER_REGIONS.some((r) => r.id === region)) profile.region = region;
   return { ...setPrefs(state, { level }), profile };
+}
+
+// ---- 住んでいる地域と 方言の地域（2026-11-30）----
+// 地方10。near = となりの地方（会話を聞くで 自分の地方 → となり → ほか の順に並べる）
+const USER_REGIONS = [
+  ['hokkaido', '北海道{ほっかいどう}', 'Hokkaido', ['tohoku']],
+  ['tohoku', '東北{とうほく}（青森{あおもり}・秋田{あきた}・宮城{みやぎ}・山形{やまがた}・福島{ふくしま}・岩手{いわて}）', 'Tohoku', ['hokkaido', 'kanto', 'koshinetsu']],
+  ['kanto', '関東{かんとう}（東京{とうきょう}・神奈川{かながわ}・埼玉{さいたま}・千葉{ちば}・群馬{ぐんま}など）', 'Kanto (Tokyo, Kanagawa, Saitama, Chiba…)', ['tohoku', 'koshinetsu', 'tokai']],
+  ['koshinetsu', '北陸{ほくりく}・甲信越{こうしんえつ}（新潟{にいがた}・長野{ながの}・山梨{やまなし}・富山{とやま}・石川{いしかわ}・福井{ふくい}）', 'Hokuriku, Koshinetsu (Niigata, Nagano…)', ['tohoku', 'kanto', 'tokai']],
+  ['tokai', '東海{とうかい}（愛知{あいち}・静岡{しずおか}・岐阜{ぎふ}・三重{みえ}）', 'Tokai (Aichi, Shizuoka, Gifu, Mie)', ['kanto', 'koshinetsu', 'kansai']],
+  ['kansai', '関西{かんさい}（大阪{おおさか}・京都{きょうと}・兵庫{ひょうご}・奈良{なら}・滋賀{しが}・和歌山{わかやま}）', 'Kansai (Osaka, Kyoto, Hyogo…)', ['tokai', 'chugoku', 'shikoku']],
+  ['chugoku', '中国{ちゅうごく}地方{ちほう}（広島{ひろしま}・岡山{おかやま}・山口{やまぐち}・鳥取{とっとり}・島根{しまね}）', 'Chugoku (Hiroshima, Okayama…)', ['kansai', 'shikoku', 'kyushu']],
+  ['shikoku', '四国{しこく}（香川{かがわ}・高知{こうち}・愛媛{えひめ}・徳島{とくしま}）', 'Shikoku (Kagawa, Kochi…)', ['kansai', 'chugoku', 'kyushu']],
+  ['kyushu', '九州{きゅうしゅう}（福岡{ふくおか}・熊本{くまもと}・鹿児島{かごしま}など）', 'Kyushu (Fukuoka, Kumamoto…)', ['chugoku', 'shikoku', 'okinawa']],
+  ['okinawa', '沖縄{おきなわ}', 'Okinawa', ['kyushu']],
+].map(([id, ja, vi, near]) => ({ id, ja, vi, near }));
+// 方言の地域（会話を聞く の分類 = scripts/regions の30地域）→ 地方。1つの地域は1つの地方だけ
+const SLUG_REGION = {
+  hokkaido: 'hokkaido',
+  'aomori-tsugaru': 'tohoku', akita: 'tohoku', miyagi: 'tohoku', yamagata: 'tohoku', fukushima: 'tohoku',
+  chiba: 'kanto', gunma: 'kanto',
+  niigata: 'koshinetsu', nagano: 'koshinetsu',
+  'aichi-mikawa': 'tokai', 'aichi-nagoya': 'tokai', gifu: 'tokai', shizuoka: 'tokai', mie: 'tokai',
+  kyoto: 'kansai', nara: 'kansai', shiga: 'kansai', wakayama: 'kansai', 'hyogo-kobe': 'kansai', 'hyogo-banshu': 'kansai',
+  hiroshima: 'chugoku', okayama: 'chugoku',
+  kagawa: 'shikoku', kochi: 'shikoku',
+  'fukuoka-hakata': 'kyushu', 'fukuoka-kitakyushu': 'kyushu', kumamoto: 'kyushu', kagoshima: 'kyushu',
+  okinawa: 'okinawa',
+};
+// 焼鳥屋の会話（大阪のお店・20本）は 関西（大阪をふくむ地方）に住んでいる人だけ（2026-11-30 ユーザー決定）。
+// 会話を聞く の「焼き鳥屋」・ランダム・チャレンジ・きろく・じしょ の出てくる問題 も同じ
+const YK_REGION = 'kansai';
+function ykConvOk(profile) { return !!profile && profile.region === YK_REGION; }
+// 0 = 自分の地方、1 = となりの地方、2 = ほか（地方を えらんでいない・知らない地域も 2）
+function regionRank(slug, region) {
+  const me = USER_REGIONS.find((r) => r.id === region), r = SLUG_REGION[slug];
+  if (!me || !r) return 2;
+  return r === me.id ? 0 : me.near.includes(r) ? 1 : 2;
+}
+// 地域の並びを 自分の地方 → となり → ほか に（同じ組の中は元の順）。入力は変えない
+function sortCatsByRegion(cats, region) {
+  return cats.map((c, i) => [c, regionRank(c, region), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(([c]) => c);
 }
 
 // レベルに合う最初のJLPT: はじめて→N5、すこし→N4、もっと→N3
@@ -136022,7 +136083,7 @@ function playSfx(ctx, ok, vol = 0.12) {
 }
 
 
-return { inAppBrowser, exportCode, importCode, playSfx, SFX, romaToKana, searchKana, VCATS, vocabEntries, rubyWord, dictSearch, dictFilter, vocabQuestion, makeVocabQuiz, moraCount, SPEED_TARGET, SPEED_MEASURED, RATE_MIN, RATE_MAX, clampRate, examRate, SPEED_STEPS, SLOW, SPEED_KEYS, speedLevel, speedPick, setSpeed, playRate, ttsRate, normLvs, levelsPool, toggleLv, TROPHY_SECS, EXTRA_TROPHIES, trophyProgress, bump, bestOf, markOpen, countMix, markSeen, weekends, qStatus, pickNext, pickMany, PICK_W, LV_TO_JLPT, SKILL_JLPT, OSAKA_JLPT, KIND_ORDER, allItems, levelPool, kindsOf, progressOf, TROPHY_TIERS, trophyTier, OVERALL_TROPHIES, awardTrophies, readBack, menuUnit, stepCount, countClip, osakaQuiz, YK_COUNTS, YK_CONDIMENT, YK_TO, YK_END, YK_END_TEXT, SHOPS, GOALS, XP_OK, XP_NG, XP_SESSION, XP_CHALLENGE, XP_HEARD, BADGES, defaultGame, parseGame, dayKey, dayNum, numKey, todayCount, streak, xpNeed, levelInfo, gainXp, review, isDue, recordPlay, goalJustCleared, setGoal, markHeard, regionOfConv, heardRegions, awardBadges, makeChallenge, makeItem, convDefault, convList, convCats, convNeighbor, convScript, CONV_RATES, speakerSegments, quietNear, STORE_KEY, LEVELS, CATS, REGS, TALKS, REGIONS, RULES, MIXED, levelOk, weakPool, trickPool, setLast, QUIZ_LEN, answerText, oftenMissed, qView, pickVariant, JOBS, JLPT, EXAMS, QTYPES, PASS_HINT, setProfile, suggestJlpt, examLabel, parseRich, plainText, examQuestions, examTypes, shuffleOrder, makePractice, makeMock, remainingMs, scoreMock, recordMock, examSummary, similarMeaning, defaultState, wordsFor, choiceCount, quizDir, makeQuestion, makeQuiz, setLearned, recordAnswer, setPrefs, summary, serialize, parseState, shuffle };
+return { USER_REGIONS, SLUG_REGION, regionRank, sortCatsByRegion, YK_REGION, ykConvOk, inAppBrowser, exportCode, importCode, playSfx, SFX, romaToKana, searchKana, VCATS, vocabEntries, rubyWord, dictSearch, dictFilter, vocabQuestion, makeVocabQuiz, moraCount, SPEED_TARGET, SPEED_MEASURED, RATE_MIN, RATE_MAX, clampRate, examRate, SPEED_STEPS, SLOW, SPEED_KEYS, speedLevel, speedPick, setSpeed, playRate, ttsRate, normLvs, levelsPool, toggleLv, TROPHY_SECS, EXTRA_TROPHIES, trophyProgress, bump, bestOf, markOpen, countMix, markSeen, weekends, qStatus, pickNext, pickMany, PICK_W, LV_TO_JLPT, SKILL_JLPT, OSAKA_JLPT, KIND_ORDER, allItems, levelPool, kindsOf, progressOf, TROPHY_TIERS, trophyTier, OVERALL_TROPHIES, awardTrophies, readBack, menuUnit, stepCount, countClip, osakaQuiz, YK_COUNTS, YK_CONDIMENT, YK_TO, YK_END, YK_END_TEXT, SHOPS, GOALS, XP_OK, XP_NG, XP_SESSION, XP_CHALLENGE, XP_HEARD, BADGES, defaultGame, parseGame, dayKey, dayNum, numKey, todayCount, streak, xpNeed, levelInfo, gainXp, review, isDue, recordPlay, goalJustCleared, setGoal, markHeard, regionOfConv, heardRegions, awardBadges, makeChallenge, makeItem, convDefault, convList, convCats, convNeighbor, convScript, CONV_RATES, speakerSegments, quietNear, STORE_KEY, LEVELS, CATS, REGS, TALKS, REGIONS, RULES, MIXED, levelOk, weakPool, trickPool, setLast, QUIZ_LEN, answerText, oftenMissed, qView, pickVariant, JOBS, JLPT, EXAMS, QTYPES, PASS_HINT, setProfile, suggestJlpt, examLabel, parseRich, plainText, examQuestions, examTypes, shuffleOrder, makePractice, makeMock, remainingMs, scoreMock, recordMock, examSummary, similarMeaning, defaultState, wordsFor, choiceCount, quizDir, makeQuestion, makeQuiz, setLearned, recordAnswer, setPrefs, summary, serialize, parseState, shuffle };
 })();
 const DEMO = false; /*@DEMO@*/
 const QUESTIONS = [...EXAM_N54, ...EXAM_N32, ...EXAM_FA, ...EXAM_FB, ...EXAM_TA, ...EXAM_TB, ...EXAM_RA, ...EXAM_RB, ...EXAM_RC, ...EXAM_LI, ...EXAM_LP, ...EXAM_G600, ...EXAM_KT, ...EXAM_GB]; // EXAM_GB: 注意されたときの こたえ方（場面の4択）。EXAM_LP: 2026-11-30 の聞く問題（N5〜N1・特定技能）。EXAM_G600: ユーザーの問題集（Gemini 作）。EXAM_KT: 職場のカタカナ語（意味の4択）
@@ -136271,6 +136332,7 @@ TYPE_ICON.genba = 'ui-talk';
 
 // 画面に出す会話（音声を作らない会話＝CONV_SKIP は出さない。2026-11-29: 和歌山弁40本は地域の方言と同じ扱いにして外した）
 const CONV_UI = CONV.filter((c) => !CONV_SKIP.includes(c.id));
+const CONV_SET_UI = [['region', '地域{ちいき}の 方言{ほうげん}', 'Giọng địa phương'], ['yakitori', '焼{や}き鳥屋{とりや}', 'Quán yakitori']]; // 会話を聞く の切りかえ（この順）
 // 2026-11-30: 全部の問題（試験・聞く・言葉・会話の聞き取り・大阪弁）を1つの並びに。ランダム（ぜんぶ）・きろくの科目・トロフィーに使う
 // 新しい問題のファイルは QUESTIONS に足せば、ここにも科目にも自動で入る
 // 2026-11-30: はっきり話そう（G600_SAY: 早口言葉・音読・発音の言葉・言いにくい文）は「言えた！」で答えた・正解にする（科目 say）
@@ -136287,11 +136349,15 @@ const CONV_BY = new Map(CONV_UI.map((c) => [c.id, c]));
 const OS_BY = new Map(OSAKA.map((o) => [o.id, o]));
 const ITEM_BY = new Map(ALL_ITEMS.map((x) => [x.id, x]));
 const BY_KIND = Object.fromEntries(ALL_KINDS.map((k) => [k, ALL_ITEMS.filter((x) => x.kind === k)]));
+// 焼鳥屋の会話（20本）は 関西に住んでいる人だけ（2026-11-30 ユーザー決定）: 会話を聞く・ランダム・チャレンジ・きろく・じしょ・トロフィーの数
+const YK_CONV = new Set(CONV_UI.filter((c) => c.set === 'yakitori').map((c) => c.id));
+const ykOn = (s = state) => ykConvOk(s.profile);
+const visItems = (arr, s = state) => (ykOn(s) ? arr : arr.filter((x) => !YK_CONV.has(x.id)));
 const stOf = (id) => qStatus(state, id);
 // トロフィーの計算に使う数: [科目ごと [{ id, p }], 全体]
 function trophyArgs(s) {
   const st = (id) => qStatus(s, id);
-  return [ALL_KINDS.map((k) => ({ id: k, p: progressOf(BY_KIND[k], st) })), progressOf(ALL_ITEMS, st)];
+  return [ALL_KINDS.map((k) => ({ id: k, p: progressOf(visItems(BY_KIND[k], s), st) })), progressOf(visItems(ALL_ITEMS, s), st)];
 }
 function trophyInfo(id) {
   const o = OVERALL_TROPHIES.find((x) => x.id === id) || EXTRA_TROPHIES.find((x) => x.id === id);
@@ -136335,7 +136401,7 @@ if (!DEMO && 'serviceWorker' in navigator && window.top === window && location.p
 let tab = 'home'; // home | card | quiz | exam | rec | set
 let editingProfile = false;
 let examView = 'tiles'; // 試験タブ: 'tiles'（はじめのタイル）| 'jlpt' | 'job' | 'talk' | 'rule' | 'conv'（会話を聞く）
-let conv ={ ...convDefault(state.profile.job), open: null, rate: 1, std: false, vi: false, lines: false, ans: {}, mode: 'test' }; // mode: test=日本人のせりふだけ（B）／all=会話ぜんぶ（A） // 会話の画面の状態（保存しない）。ans: 聞き取り問題の答え
+let conv ={ ...convStart(state.profile), open: null, rate: 1, std: false, vi: false, lines: false, ans: {}, mode: 'test' }; // mode: test=日本人のせりふだけ（B）／all=会話ぜんぶ（A） // 会話の画面の状態（保存しない）。ans: 聞き取り問題の答え
 let examSel = state.profile.job ? 'f-' + state.profile.job : suggestJlpt(state.level);
 let session = null; // {mode:'practice'|'mock', exam, type, items, i, answers:{}, picked, done, result}
 let showVi = false;
@@ -136519,6 +136585,15 @@ function jpHtml(w, level) {
 
 const jobOf = (id) => JOBS.find((j) => j.id === id);
 const YK_JOB = { ja: '外食業（焼き鳥屋）', vi: 'Nhà hàng (quán yakitori)' }; // 仕事の中のお店（2026-11-30）。選ぶとホームに焼き鳥屋コース
+// 住んでいる地域（2026-11-30）: 会話を聞く の地域を 近い順に（📍）
+function regionOf(id) { return USER_REGIONS.find((r) => r.id === id) || null; } // function: 上の conv の初期値から呼ぶ
+function regionShort(r) { return r.ja.split('（')[0]; }
+// 会話を聞く の はじめ: 仕事に近い分類。地域を えらんでいたら 地域の方言の いちばん近い地域
+function convStart(profile) {
+  const d = convDefault(profile.job);
+  if (d.set === 'region' && regionOf(profile.region)) { const first = sortCatsByRegion(convCats(CONV_UI, 'region'), profile.region)[0]; if (regionRank(first, profile.region) === 0) d.cat = first; }
+  return d;
+}
 
 // ===== 上の帯: もどる・題名・ふりがな/ベトナム語 =====
 function headInfo() {
@@ -136530,7 +136605,7 @@ function headInfo() {
   if (tab === 'gb') return T(TYPE_UI.genba[0], TYPE_UI.genba[1], `data-tab="${gb.from}"`);
   if (tab === 'mix') return mix && mix.mode === 'drill' ? (mix.back === 'dict' ? T('じしょから 練習{れんしゅう}', 'Luyện từ từ điển', 'data-act="rl-return"') : T('きろくから 練習{れんしゅう}', 'Luyện từ kết quả', 'data-act="rl-return"')) : T('ランダム（ぜんぶ）', 'Ngẫu nhiên (tất cả)', `data-tab="${(mix && mix.from) || 'home'}"`);
   if (tab === 'rec' && recView) { const k = recView.kind; return T(k ? KIND_UI(k)[0] : 'ぜんぶの 問題{もんだい}', k ? KIND_UI(k)[1] : 'Tất cả câu hỏi', 'data-act="rl-back"'); }
-  if (tab === 'card' || tab === 'quiz') return T('ことば', 'Từ vựng', 'data-tab="home"');
+  if (tab === 'card' || tab === 'quiz') return T('ことば', 'Từ vựng', tab === 'quiz' && inSession() ? 'data-tab="card"' : 'data-tab="home"'); // テストの間（下のタブなし）は カードへ もどる
   if (tab === 'dict') return T('じしょ', 'Từ điển', 'data-tab="card"');
   if (tab === 'yk') return T('焼{や}き鳥屋{とりや}コース', 'Khóa quán yakitori', 'data-tab="home"');
   if (tab === 'os') return T('大阪弁{おおさかべん}コース', 'Khóa tiếng Osaka', 'data-tab="exam"');
@@ -136540,7 +136615,7 @@ function headInfo() {
   if (tab === 'rec') return T('きろく', 'Kết quả', 'data-tab="home"');
   if (tab === 'set') return T('せってい', 'Cài đặt', 'data-tab="home"');
   if (session) { const l = examLabel(session.exam); return T(session.mode === 'mock' ? '模擬試験{もぎしけん}' : '練習{れんしゅう}', session.mode === 'mock' ? 'Thi thử' : 'Luyện tập', 'data-act="ex-home"', l); }
-  if (examView === 'conv') return T(conv.from === 'yk' ? '焼{や}き鳥屋{とりや}の 会話{かいわ}' : '会話{かいわ}を 聞{き}く', 'Nghe hội thoại', conv.open ? 'data-act="conv-list"' : 'data-act="tiles"');
+  if (examView === 'conv') return T('会話{かいわ}を 聞{き}く', 'Nghe hội thoại', conv.open ? 'data-act="conv-list"' : 'data-act="tiles"');
   if (examView === 'tiles') return T('しけん・れんしゅう', 'Luyện thi', 'data-tab="home"');
   const G = { jlpt: ['日本語能力試験{にほんごのうりょくしけん}', 'JLPT'], job: ['仕事{しごと}の 試験{しけん}', 'Thi kỹ năng nghề'], talk: ['話{はな}す 日本語{にほんご}', 'Tiếng Nhật giao tiếp'], rule: ['日本{にほん}の ルール', 'Quy tắc ở Nhật'] }[examView] || ['しけん', 'Luyện thi'];
   return T(G[0], G[1], 'data-act="tiles"');
@@ -136561,9 +136636,9 @@ function tglHtml(idp, cls = '') {
 }
 
 // ===== ホーム =====
+// 2026-11-30: 下のタブと同じ入口（ことば・ことばのテスト・しけん・きろく）は置かない。ホームは すぐ始める入口だけ
 function renderHome() {
-  const s = summary(WORDS, state);
-  const learned = CATS.reduce((a, c) => a + s[c].learned, 0);
+  const reg = regionOf(state.profile.region);
   const tile = (attr, icon, ja, vi, detail, dvi) => `<button class="tile" type="button" ${attr}>${ic(icon)}<strong lang="ja">${richHtml(ja)}</strong>${sub(vi)}${detail ? `<small lang="ja">${richHtml(detail)}</small>${sub(dvi)}` : ''}</button>`;
   const done = todayCount(state) >= gameOf(state).goal;
   return `<div class="stack lg" id="home">
@@ -136571,14 +136646,10 @@ function renderHome() {
     <div class="tiles">
       <button class="tile primary" type="button" data-act="chal-start" id="chal-btn">${ic(done ? 'ui-gift' : 'ui-play')}<span class="tt"><strong lang="ja">${richHtml('きょうの チャレンジ')}</strong>${sub('Thử thách hôm nay')}<small lang="ja">${richHtml(done ? 'クリア！ もう 1回{かい} やる？' : 'ことば・聞{き}く・会話{かいわ}・ルール 7問{もん}')}</small>${sub(done ? 'Đã xong! Làm thêm?' : '7 câu: từ, nghe, hội thoại, quy tắc')}</span></button>
       ${state.profile.shop === 'yakitori' ? `<button class="tile wide" type="button" data-tab="yk" id="yk-home">${ic('itadakimasu')}<span class="tt"><strong lang="ja">${richHtml('焼{や}き鳥屋{とりや}コース')}</strong>${sub('Khóa học quán yakitori')}<small lang="ja">${richHtml('接客{せっきゃく}・メニュー・注文{ちゅうもん}の 復唱{ふくしょう}')}</small>${sub('Tiếp khách, thực đơn, đọc lại món')}</span></button>` : ''}
-      <button class="tile" type="button" data-tab="card">${ic('ui-cards')}<strong lang="ja">${richHtml('ことば')}</strong>${sub('Từ vựng')}<small lang="ja">${richHtml(`おぼえた ${learned} / ${WORDS.length}`)}</small></button>
-      ${tile('data-tab="quiz"', 'ui-quiz', 'ことばの テスト', 'Kiểm tra từ', '', '')}
-      ${tile('data-tab="exam"', 'ui-exam', 'しけん', 'Luyện thi', '', '')}
-      ${tile('data-home="conv"', 'ui-conv', '会話{かいわ}を 聞{き}く', 'Nghe hội thoại', '', '')}
+      ${tile('data-home="weak" id="weak-home"', 'ui-weak', '苦手{にがて}を ふくしゅう', 'Ôn câu hay sai', 'まちがえた 問題{もんだい}', 'Câu đã sai')}
+      ${tile('data-home="conv" id="conv-home"', 'ui-conv', '会話{かいわ}・方言{ほうげん}', 'Hội thoại, phương ngữ', reg ? `📍 ${regionShort(reg)}${ykOn() ? '・焼{や}き鳥屋{とりや}' : ''}` : '30地域{ちいき}', reg ? '' : '30 vùng')}
       ${tile('data-tab="pr" id="pr-home"', 'ui-speaker', 'はつおん', 'Phát âm', 'つ・ら・す・ん', '')}
       ${tile('data-act="mix-start" data-from="home" id="mix-home"', 'ui-shuffle', 'ランダム（ぜんぶ）', 'Ngẫu nhiên (tất cả)', 'N5〜N1', '')}
-      ${tile('data-tab="rec"', 'ui-rec', 'きろく', 'Kết quả', '', '')}
-      ${tile('data-home="weak"', 'ui-weak', '苦手{にがて}を ふくしゅう', 'Ôn câu hay sai', '', '')}
     </div>
   </div>`;
 }
@@ -136607,7 +136678,7 @@ function startChallenge() {
     rule: QUESTIONS.filter((q) => q.type === 'rule' && levelOk(q, state)).map((q) => q.id),
     listen: QUESTIONS.filter((q) => q.type === 'listen' && levelOk(q, state)).map((q) => q.id),
     // 2026-11-30: 会話も 30/20/20/30 で選ぶので、聞いた会話も候補に入れる（旧: まだ聞いていない会話から40本）
-    conv: CONV_UI.filter((c) => CONV_QUIZ[c.id] && c.lv <= Math.max(2, lv)).map((c) => c.id),
+    conv: CONV_UI.filter((c) => CONV_QUIZ[c.id] && c.lv <= Math.max(2, lv) && (!YK_CONV.has(c.id) || ykOn())).map((c) => c.id),
   };
   const items = makeChallenge(pools, state).map(prepItem).filter(Boolean);
   chal = { items, i: 0, ok: 0, picked: null, done: false, xp0: gameOf(state).xp };
@@ -136627,9 +136698,9 @@ function prepItem(x) {
 // mode: 'mix'（ランダム）| 'drill'（きろくから: えらんだ問題・まちがえた問題だけ。終わると きろくの一覧へ）
 let mix = null;
 const LV_POOLS = {};
-const lvPool = (lv) => LV_POOLS[lv] || (LV_POOLS[lv] = levelPool(ALL_ITEMS, lv));
+const lvPool = (lv) => { const k = (ykOn() ? 'y:' : '') + lv; return LV_POOLS[k] || (LV_POOLS[k] = levelPool(visItems(ALL_ITEMS), lv)); }; // y: 焼鳥屋の会話も入る（関西）
 // 2026-11-30: レベルは複数えらべる（えらんだレベルの問題を合わせる。2つのレベルに入る問題も1回だけ）
-const lvsPool = (lvs) => { const k = lvs.join(','); return LV_POOLS[k] || (LV_POOLS[k] = levelsPool(ALL_ITEMS, lvs)); };
+const lvsPool = (lvs) => { const k = (ykOn() ? 'y:' : '') + lvs.join(','); return LV_POOLS[k] || (LV_POOLS[k] = levelsPool(visItems(ALL_ITEMS), lvs)); };
 function startMix(lvs, from) {
   lvs = normLvs(lvs) || state.mixLvs || [suggestJlpt(state.level)];
   if ((state.mixLvs || []).join() !== lvs.join()) update({ ...state, mixLvs: lvs, mixLv: lvs[0] }); // 最後に選んだレベルを覚える
@@ -136807,7 +136878,7 @@ function chalClick(d) {
 
 // ===== せってい: レベル・仕事・表示の ON/OFF =====
 function renderSettings() {
-  const j = jobOf(state.profile.job);
+  const j = jobOf(state.profile.job), reg = regionOf(state.profile.region);
   const sw = (act, id, on, ja, vi, dja, dvi) => `<button class="switch" type="button" data-act="${act}" id="${id}" aria-pressed="${on}"><span class="tt"><span lang="ja">${richHtml(ja)}</span>${sub(vi)}<small lang="ja">${richHtml(dja)}</small>${sub(dvi)}</span><span class="sw" aria-hidden="true"></span></button>`;
   return `<div class="stack lg" id="settings">
     <div class="panel"><h3>${jv('レベル', 'Trình độ')}</h3>
@@ -136815,9 +136886,10 @@ function renderSettings() {
     <div class="panel"><h3>${jv('1日{にち}の 目標{もくひょう}', 'Mục tiêu mỗi ngày')}</h3>
       <div class="seg four" id="goals">${GOALS.map((n) => `<button type="button" data-goal="${n}" aria-pressed="${gameOf(state).goal === n}"><span lang="ja">${n}問{もん}</span>${sub(`${n} câu`)}</button>`.replace(`${n}問{もん}`, richHtml(`${n}問{もん}`))).join('')}</div>
       <p class="note">${jv('毎日{まいにち} 少{すこ}しずつが いちばん 力{ちから}に なります。', 'Mỗi ngày một chút là hiệu quả nhất.')}</p></div>
-    <div class="panel"><h3>${jv('しごと', 'Nghề')}</h3>
+    <div class="panel"><h3>${jv('しごと・地域{ちいき}', 'Nghề, khu vực')}</h3>
       <div><span lang="ja"><b>${state.profile.shop === 'yakitori' ? richHtml(YK_JOB.ja) : j ? richHtml(j.ja) : 'まだ きまっていない'}</b></span>${sub(state.profile.shop === 'yakitori' ? YK_JOB.vi : j ? j.vi : 'Chưa quyết định')}</div>
-      <button class="btn" type="button" data-act="edit-profile">${bjv('しごとを 変{か}える', 'Thay đổi nghề')}</button></div>
+      <div id="set-region"><span class="note" lang="ja">${richHtml('住{す}んでいる 地域{ちいき}')}: </span><span lang="ja"><b>${reg ? richHtml(regionShort(reg)) : 'えらんでいない'}</b></span>${sub(reg ? reg.vi : 'Chưa chọn')}</div>
+      <button class="btn" type="button" data-act="edit-profile">${bjv('しごと・地域{ちいき}を 変{か}える', 'Thay đổi nghề, khu vực')}</button></div>
     <div class="panel"><h3>${jv('ひょうじ', 'Hiển thị')}</h3>
       <div>${sw('toggle-furi', 'set-furi', state.furi, 'ふりがな', 'Furigana', '漢字{かんじ}の 上{うえ}に 読{よ}み方{かた}', 'Cách đọc trên chữ Kanji')}
       ${sw('toggle-vi', 'set-vi', state.vi, 'ベトナム語{ご}', 'Tiếng Việt', 'OFF の ときは、ボタンで 1つずつ 見{み}られます', 'Khi TẮT, có nút để xem từng câu')}</div>
@@ -136894,6 +136966,9 @@ function renderProfile() {
       <div class="seg lvl" id="ob-levels">${LEVELS.map((l) => `<button type="button" data-ob-level="${l}" aria-pressed="${state.level === l}"><span lang="ja">${l}. ${LEVEL_UI[l][0]}</span>${sub(LEVEL_UI[l][1])}<small lang="ja">${richHtml(LEVEL_DESC[l][0])}</small></button>`).join('')}</div></div>
     <div class="stack"><label class="label" for="ob-job">${jv('あなたの しごと（特定技能{とくていぎのう}）', 'Nghề của bạn (Kỹ năng đặc định)', true)}</label>
       <select id="ob-job"><option value="">まだ きまっていない / ほか${state.vi ? ' · Chưa quyết định / Khác' : ''}</option>${JOBS.map((x) => `<option value="${x.id}" ${p.job === x.id && !p.shop ? 'selected' : ''}>${optText(x)}</option>${x.id === 'gaishoku' ? `<option value="gaishoku:yakitori" ${p.shop === 'yakitori' ? 'selected' : ''}>${optText(YK_JOB)}</option>` : ''}`).join('')}</select></div>
+    <div class="stack"><label class="label" for="ob-region">${jv('住{す}んでいる 地域{ちいき}（えらばなくても いい）', 'Khu vực bạn đang sống (không bắt buộc)', true)}</label>
+      <select id="ob-region"><option value="">えらばない / まだ 日本に いない${state.vi ? ' · Không chọn / Chưa sang Nhật' : ''}</option>${USER_REGIONS.map((r) => `<option value="${r.id}" ${p.region === r.id ? 'selected' : ''}>${optText(r)}</option>`).join('')}</select>
+      <p class="note">${jv('近{ちか}くの 方言{ほうげん}の 会話{かいわ}を 先{さき}に 出{だ}します', 'Hội thoại phương ngữ gần bạn sẽ hiện trước')}</p></div>
     <div class="row"><button class="btn primary" type="button" data-act="ob-save">${p.done ? bjv('ほぞん', 'Lưu') : bjv('はじめる', 'Bắt đầu học')}</button>${p.done ? `<button class="btn narrow" type="button" data-act="ob-cancel">${bjv('やめる', 'Hủy')}</button>` : ''}</div>
   </div>`;
   ob.dataset.level = state.level;
@@ -136901,14 +136976,15 @@ function renderProfile() {
 // はじめの質問の「漢」「VI」: 選んだレベル・仕事はそのままで作り直す（ふりがな・選ぶ欄の文字が変わるため）
 function refreshOnboard() {
   const ob = $('#onboard'); if (ob.hidden || !ob.dataset.open) return;
-  const lv = ob.dataset.level, job = $('#ob-job') ? $('#ob-job').value : '';
+  const lv = ob.dataset.level, job = $('#ob-job') ? $('#ob-job').value : '', region = $('#ob-region') ? $('#ob-region').value : '';
   delete ob.dataset.open; renderProfile();
   ob.dataset.level = lv;
   document.querySelectorAll('[data-ob-level]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.obLevel === lv)));
   if ($('#ob-job')) $('#ob-job').value = job;
+  if ($('#ob-region')) $('#ob-region').value = region;
 }
-// 選ぶ欄（select）の中は文字だけ: 日本語 — ベトナム語（OFF なら日本語だけ）
-const optText = (x) => esc(x.ja) + (state.vi ? ' — ' + esc(x.vi) : '');
+// 選ぶ欄（select）の中は文字だけ: 日本語 — ベトナム語（OFF なら日本語だけ）。ふりがなの記法 漢字{かな} は外す
+const optText = (x) => esc(plainText(x.ja)) + (state.vi ? ' — ' + esc(x.vi) : '');
 
 // アプリの中のブラウザ（Zalo・Facebook・LINE・Instagram）で開いたら上に注意（とじたら、この回は出さない）
 const IN_APP = inAppBrowser(navigator.userAgent);
@@ -137138,7 +137214,7 @@ function renderTiles() {
     ['g:job', 'ui-job', '仕事{しごと}の 試験{しけん}', 'Thi kỹ năng nghề', job ? job.ja : 'しごとを えらぶ', ''],
     ['g:talk', 'ui-talk', '話{はな}す 日本語{にほんご}', 'Giao tiếp', '方言{ほうげん}・敬語{けいご}・電話{でんわ}', ''],
     ['g:rule', 'ui-rule', '日本{にほん}の ルール', 'Quy tắc ở Nhật', '法律{ほうりつ}・マナー', ''],
-    ['g:conv', 'ui-conv', '会話{かいわ}を 聞{き}く', 'Nghe hội thoại', '地域{ちいき}の 方言{ほうげん}', ''],
+    ['g:conv', 'ui-conv', '会話{かいわ}を 聞{き}く', 'Nghe hội thoại', ykOn() ? '地域{ちいき}の 方言{ほうげん}・焼{や}き鳥屋{とりや}' : '地域{ちいき}の 方言{ほうげん}', ''],
     ['g:os', 'meccha', '大阪弁{おおさかべん}コース', 'Khóa tiếng Osaka', '125フレーズ', ''],
     ['g:yk', 'itadakimasu', '焼{や}き鳥屋{とりや}コース', 'Khóa quán yakitori', '接客{せっきゃく}・メニュー', ''],
     ['listen', 'ui-listen', '聞{き}く 問題{もんだい}', 'Nghe hiểu', `JLPT ${sug}`, ''],
@@ -137283,20 +137359,24 @@ function renderConv() {
   return c ? renderConvItem(c) : renderConvList();
 }
 function renderConvList() {
-  // 焼鳥屋は「焼き鳥屋コース」から開く（2026-11-30）。会話を聞くの一覧には出さない
-  const sets = Object.entries(CONV_SETS).filter(([k]) => CONV_UI.some((x) => x.set === k) && (k !== 'yakitori' || conv.from === 'yk')).map(([k, [ja, vi]]) => `<button type="button" data-conv-set="${k}" aria-pressed="${conv.set === k}"><span lang="ja">${richHtml(ja)}</span>${sub(vi)}</button>`).join('');
-  const cats = convCats(CONV_UI, conv.set);
+  // 2026-11-30 ユーザー決定: 焼鳥屋の会話は ここ（地域の方言 / 焼き鳥屋 の切りかえ）だけ。関西に住んでいる人だけに出す
+  if (conv.set === 'yakitori' && !ykOn()) { conv.set = 'region'; conv.cat = convStart({ job: null, region: state.profile.region }).cat; }
+  const sets = CONV_SET_UI.filter(([k]) => CONV_UI.some((x) => x.set === k) && (k !== 'yakitori' || ykOn())).map(([k, ja, vi]) => `<button type="button" data-conv-set="${k}" aria-pressed="${conv.set === k}"><span lang="ja">${richHtml(ja)}</span>${sub(vi)}</button>`).join('');
+  const myReg = conv.set === 'region' ? regionOf(state.profile.region) : null;
+  // 住んでいる地域を えらんでいたら 自分の地方 → となり → ほか（📍）
+  const cats = myReg ? sortCatsByRegion(convCats(CONV_UI, conv.set), myReg.id) : convCats(CONV_UI, conv.set);
+  const rank = (k) => (myReg && k ? regionRank(k, myReg.id) : 2);
   // 地域の分類の2つ目は都道府県名（日本語）なので小さく日本語で出す
   const chips = [['', 'ぜんぶ', 'Tất cả'], ...cats.map((k) => [k, CONV_CATS[k][0], CONV_CATS[k][1]])]
-    .map(([k, ja, vi]) => `<button type="button" data-conv-cat="${k}" aria-pressed="${conv.cat === k}"><span lang="ja">${richHtml(ja)}</span>${/[ぁ-ヿ一-鿿]/.test(vi) ? `<small lang="ja">${richHtml(vi)}</small>` : sub(vi)}</button>`).join('');
+    .map(([k, ja, vi]) => `<button type="button" data-conv-cat="${k}" aria-pressed="${conv.cat === k}"${rank(k) < 2 ? ` class="pin${rank(k) === 0 ? ' me' : ''}" data-rank="${rank(k)}"` : ''}><span lang="ja">${rank(k) < 2 ? '<span class="pin-ic" aria-hidden="true">📍</span>' : ''}${richHtml(ja)}</span>${/[ぁ-ヿ一-鿿]/.test(vi) ? `<small lang="ja">${richHtml(vi)}</small>` : sub(vi)}</button>`).join('');
   const list = convList(CONV_UI, conv.set, conv.cat);
   // 地域の方言の「ぜんぶ」は900本になり、スマホで重いので、上の地域を選んでもらう
   const pickRegion = conv.set === 'region' && !conv.cat;
   const thumb = (x) => { const p = convPic(x); return p ? `<span class="th">${picSvg(p)}</span>` : ''; };
   return `<div class="stack lg">
-    <div class="seg two" id="conv-sets">${sets}</div>
+    ${ykOn() ? `<div class="seg two" id="conv-sets">${sets}</div>` : ''}
     <div class="chips" id="conv-cats">${chips}</div>
-    <div class="conv-list" id="conv-list">${pickRegion ? `<p class="note" id="conv-pick">${jv(`上{うえ}で 地域{ちいき}を えらんでください（${cats.length}地域{ちいき}・${list.length}本{ほん}）`, `Chọn vùng ở trên (${cats.length} vùng, ${list.length} bài)`)}</p>` : list.map((x) => `<button class="conv-item" type="button" data-conv="${x.id}">${thumb(x)}<span class="tt"><strong lang="ja">${richHtml(x.title)}</strong><small><span lang="ja">${richHtml(CONV_CATS[x.cat][0])}</span> · Lv${x.lv}${mediaMap[x.id] && mediaMap[x.id].audio ? ' · 🔊' : ''}</small></span></button>`).join('') || `<p class="note">${jv('会話{かいわ}は まだ ありません', 'Chưa có hội thoại.')}</p>`}</div>
+    <div class="conv-list" id="conv-list">${pickRegion ? `<p class="note" id="conv-pick">${jv(`上{うえ}で 地域{ちいき}を えらんでください（${cats.length}地域{ちいき}・${list.length}本{ほん}）${myReg ? '。📍は あなたの 地域{ちいき}と 近{ちか}くの 地域{ちいき}' : ''}`, `Chọn vùng ở trên (${cats.length} vùng, ${list.length} bài)${myReg ? '. 📍 = vùng của bạn và vùng gần' : ''}`)}</p>` : list.map((x) => `<button class="conv-item" type="button" data-conv="${x.id}">${thumb(x)}<span class="tt"><strong lang="ja">${richHtml(x.title)}</strong><small><span lang="ja">${richHtml(CONV_CATS[x.cat][0])}</span> · Lv${x.lv}${mediaMap[x.id] && mediaMap[x.id].audio ? ' · 🔊' : ''}</small></span></button>`).join('') || `<p class="note">${jv('会話{かいわ}は まだ ありません', 'Chưa có hội thoại.')}</p>`}</div>
     <p class="note">${jv('しごと場{ば}の 本当{ほんとう}の 会話{かいわ}。絵を 見{み}て、聞{き}いてから 答{こた}えよう。', 'Hội thoại thật ở chỗ làm. Xem hình, nghe rồi trả lời.')}</p>
   </div>`;
 }
@@ -137354,7 +137434,7 @@ function quizHtml(c, nextC) {
 }
 function openConv(id) { conv.open = id; conv.std = false; conv.vi = false; conv.exp = false; conv.lines = false; stopAudio(); window.scrollTo(0, 0); }
 function convClick(d) {
-  if (d.convSet) { conv.set = d.convSet; conv.cat = ''; return true; }
+  if (d.convSet) { if (d.convSet === 'yakitori' && !ykOn()) return true; conv.set = d.convSet; conv.cat = d.convSet === 'region' ? convStart({ job: null, region: state.profile.region }).cat : ''; return true; } // 地域の方言に もどったら 住んでいる地域から
   if (d.convMode) { conv.mode = d.convMode; stopAudio(); return true; }
   if (d.cq !== undefined && conv.open && conv.ans[conv.open] === undefined) { conv.ans[conv.open] = +d.cq; convAnswered(conv.open, +d.cq === CONV_QUIZ[conv.open].answer); return true; }
   if (d.convCat !== undefined) { conv.cat = d.convCat; return true; }
@@ -137363,7 +137443,7 @@ function convClick(d) {
   const c = conv.open && CONV_UI.find((x) => x.id === conv.open);
   const list = convList(CONV_UI, conv.set, conv.cat);
   switch (d.act) {
-    case 'conv-list': conv.open = null; stopAudio(); if (conv.from === 'yk') { conv.from = null; conv.set = 'region'; tab = 'yk'; yk.view = 'conv'; } return true;
+    case 'conv-list': conv.open = null; stopAudio(); return true;
     case 'conv-std': conv.std = true; return true;
     case 'conv-vi': conv.vi = true; return true;
     case 'conv-exp': conv.exp = true; return true;
@@ -137441,7 +137521,7 @@ function dictRow(x) {
   const rd = !rb && x.r !== x.w ? `<span class="rd" lang="ja">${esc(x.r)}</span>` : '';
   const std = x.std ? `<span class="m" lang="ja">＝ ${richHtml(x.std)} <small>（${esc(x.area)}）</small></span>` : '';
   const open = dictOpen === x.id;
-  const qs = open ? x.ids.map((id) => ITEM_BY.get(id)).filter(Boolean) : [];
+  const qs = open ? visItems(x.ids.map((id) => ITEM_BY.get(id)).filter(Boolean)) : [];
   const list = open ? `<div class="list vq-list" id="vq-list">${qs.map((it) => { const pv = itemPreview(it); return `<button class="li rl-item" type="button" data-vq-open="${it.id}"><span class="tt"><span class="q" lang="ja">${esc(pv.q)}</span><small lang="ja">${richHtml(KIND_UI(it.kind)[0])} · ${it.lv.join('・')}</small></span><span class="chev" aria-hidden="true">›</span></button>`; }).join('')}${x.n > qs.length ? `<p class="note" style="padding:8px 16px">${jv(`ほかにも ${x.n - qs.length}か所{しょ}に 出{で}てきます`, `Còn ${x.n - qs.length} chỗ khác`)}</p>` : ''}</div>` : '';
   const qbtn = x.ids.length ? `<button class="vq" type="button" data-vq="${x.id}" aria-expanded="${open}">${bjv(`出{で}てくる 問題{もんだい}（${x.n}）`, 'Câu hỏi có từ này')}</button>` : '';
   return `<div class="vwrap"><div class="ent vrow" data-v="${x.id}"><div class="tt"><span class="w" lang="ja">${rb ? richHtml(rb) : esc(x.w)}</span>${rd}${std}<span class="v" lang="vi" data-vi>${esc(x.vi)}</span><span class="vtags"><span class="vtag" lang="ja">${x.lv}</span><span class="vtag" lang="ja">${richHtml(VCAT_UI[x.cat][0])}</span></span>${qbtn}${ktDictBtns(x.w)}</div>${spkBtn(`data-vsay="${x.id}"`, x.r)}</div>${list}</div>`;
@@ -137470,12 +137550,13 @@ function renderDict() {
     </div>`;
 }
 
-// ===== 焼き鳥屋コース（接客フレーズ・メニュー・注文の復唱・会話を聞く） =====
+// ===== 焼き鳥屋コース（接客フレーズ・メニュー・注文の復唱）。2026-11-30: 会話は「会話を聞く」だけ（関西の人） =====
 let yk = { view: 'phr', sec: 'y1', msec: 'm1', picks: [], count: false, out: null };
-const YK_TABS = [['phr', '接客{せっきゃく}', 'Câu tiếp khách'], ['menu', 'メニュー', 'Thực đơn'], ['rb', '復唱{ふくしょう}', 'Đọc lại món'], ['conv', '会話{かいわ}', 'Hội thoại']];
+const YK_TABS = [['phr', '接客{せっきゃく}', 'Câu tiếp khách'], ['menu', 'メニュー', 'Thực đơn'], ['rb', '復唱{ふくしょう}', 'Đọc lại món']];
 const ykWho = (w) => (w === '客' ? 'M' : 'F');
 function renderYk() {
-  const tabs = `<div class="seg four" id="yk-tabs">${YK_TABS.map(([k, ja, vi]) => `<button type="button" data-yk-view="${k}" aria-pressed="${yk.view === k}"><span lang="ja">${richHtml(ja)}</span>${sub(vi)}</button>`).join('')}</div>`;
+  if (!YK_TABS.some(([k]) => k === yk.view)) yk.view = 'phr';
+  const tabs = `<div class="seg three" id="yk-tabs">${YK_TABS.map(([k, ja, vi]) => `<button type="button" data-yk-view="${k}" aria-pressed="${yk.view === k}"><span lang="ja">${richHtml(ja)}</span>${sub(vi)}</button>`).join('')}</div>`;
   let body = '';
   if (yk.view === 'phr') {
     const chips = YK_SECS.map((s) => `<button type="button" data-yk-sec="${s.id}" aria-pressed="${yk.sec === s.id}"><span lang="ja">${richHtml(s.ja.split('・')[0].replace(/：.*/, ''))}</span><small lang="ja">${SEC_N(YK_PHRASES, s.id)}</small></button>`).join('');
@@ -137486,7 +137567,7 @@ function renderYk() {
     const chips = YK_MENU_SECS.map((s) => `<button type="button" data-yk-msec="${s.id}" aria-pressed="${yk.msec === s.id}"><span lang="ja">${richHtml(s.ja.replace('メニュー', ''))}</span>${s.sub ? `<small lang="ja">${richHtml(s.sub)}</small>` : ''}</button>`).join('');
     body = `<div class="chips" id="yk-msecs">${chips}</div><div class="stack" id="yk-menu">${YK_MENU.filter((m) => m.sec === yk.msec).map((m) => `<div class="ent" data-ykm="${m.id}"><div class="tt"><span class="w" lang="ja">${richHtml(m.name)}</span><span class="rd" lang="ja">${esc(m.reading).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</span><span class="u" lang="ja">${richHtml(m.tip)}</span><span class="v" lang="vi" data-vi>${esc(m.vi)}</span></div>${spkBtn(`data-say="${m.id}"`, m.base)}</div>`).join('')}</div>
       <p class="note">${jv('読{よ}みの 太字{ふとじ}（下線{かせん}）は 強{つよ}く・高{たか}く 言{い}う ところ。', 'Phần in đậm là chỗ đọc mạnh/cao.')}</p>`;
-  } else if (yk.view === 'rb') {
+  } else {
     const rows = YK_MENU_SECS.map((s) => {
       const items = YK_MENU.filter((m) => m.sec === s.id && menuUnit(m));
       if (!items.length) return '';
@@ -137501,11 +137582,6 @@ function renderYk() {
       ${yk.out ? `<div class="rb-out" id="rb-out" lang="ja">${richHtml(yk.out.text)}</div><button class="btn" type="button" data-act="yk-replay"><span class="bi">${SPK_SVG}</span>${bjv('もう一度{いちど} きく', 'Nghe lại')}</button>` : ''}
       <div class="stack" id="yk-rb">${rows}</div>
       <div class="rb-bar"><div class="row"><button class="btn narrow" type="button" data-act="yk-clear" ${yk.picks.length ? '' : 'disabled'}>${bjv('クリア', 'Xóa')}</button><button class="btn primary" type="button" data-act="yk-rb" id="yk-rb-go" ${yk.picks.length ? '' : 'disabled'}><span class="bi">${SPK_SVG}</span>${bjv(`復唱{ふくしょう}（${yk.picks.length}）`, 'Đọc lại')}</button></div></div>`;
-  } else {
-    const list = CONV_UI.filter((c) => c.set === 'yakitori');
-    const thumb = (x) => { const p = convPic(x); return p ? `<span class="th">${picSvg(p)}</span>` : ''; };
-    body = `<p class="note">${jv('大阪{おおさか}の お店{みせ}の 本当{ほんとう}の 会話{かいわ}。聞{き}いてから 答{こた}えよう。', 'Hội thoại thật ở quán tại Osaka. Nghe rồi trả lời.')}</p>
-      <div class="conv-list" id="yk-conv">${list.map((x) => `<button class="conv-item" type="button" data-yk-conv="${x.id}">${thumb(x)}<span class="tt"><strong lang="ja">${richHtml(x.title)}</strong><small><span lang="ja">${richHtml(CONV_CATS[x.cat][0])}</span> · Lv${x.lv}${gameOf(state).heard[x.id] ? ' · ✓' : ''}</small></span></button>`).join('')}</div>`;
   }
   return `<div class="stack lg" id="yk" data-view="${yk.view}">${tabs}${body}<div class="list">${gbEntry('yk')}</div></div>`;
 }
@@ -137524,7 +137600,6 @@ function ykClick(d) {
     const [id, dir] = d.ykstep.split(':'); const m = YK_MENU.find((x) => x.id === id);
     yk.picks = yk.picks.map((p) => (p.id === id ? { ...p, n: stepCount(menuUnit(m), p.n, +dir) } : p)); yk.out = null; return true;
   }
-  if (d.ykConv) { stopAudio(); tab = 'exam'; session = null; examView = 'conv'; conv.set = 'yakitori'; conv.cat = ''; conv.from = 'yk'; openConv(d.ykConv); return true; }
   switch (d.act) {
     case 'yk-count': yk.count = !yk.count; yk.out = null; return true;
     case 'yk-clear': yk.picks = []; yk.out = null; stopAudio(); return true;
@@ -137908,10 +137983,10 @@ function itemPreview(x) {
   const q = qById(x.id);
   return { q: cut((q.type === 'reading' && q.passage ? plainText(q.passage).slice(0, 24) + '… ' : '') + plainText(q.q.replace(/\[\[(.+?)\]\]/g, '「$1」'))), a:esc(cut(plainText(q.choices[q.answer]))) };
 }
-function rlBase() { const b = (recView.kind ? BY_KIND[recView.kind] : ALL_ITEMS) || []; return recView.lv ? b.filter((x) => x.lv.includes(recView.lv)) : b; }
+function rlBase() { const b = visItems((recView.kind ? BY_KIND[recView.kind] : ALL_ITEMS) || []); return recView.lv ? b.filter((x) => x.lv.includes(recView.lv)) : b; }
 function renderRecList() {
   const base = rlBase(), p = progressOf(base, stOf), f = recView.f;
-  const lvs = JLPT.filter((l) => ((recView.kind ? BY_KIND[recView.kind] : ALL_ITEMS) || []).some((x) => x.lv.includes(l)));
+  const lvs = JLPT.filter((l) => visItems((recView.kind ? BY_KIND[recView.kind] : ALL_ITEMS) || []).some((x) => x.lv.includes(l)));
   const list = base.filter((x) => stOf(x.id) === f);
   const shown = list.slice(0, recView.n);
   const tabs = `<div class="seg three" id="rl-f">${ST_KEYS.map((k) => `<button type="button" data-rl-f="${k}" aria-pressed="${f === k}"><span lang="ja">${richHtml(ST_UI[k][0])}</span><small>${p[k]}</small>${sub(ST_UI[k][1])}</button>`).join('')}</div>`;
@@ -137999,7 +138074,17 @@ function render() {
   if ($('#sb')) setSlide(sbIdx[$('#sb').dataset.key] || 0);
   const scr = tab + ':' + (tab === 'exam' ? (session ? 's' : examView + (conv.open || '')) : tab === 'yk' ? yk.view : tab === 'pr' ? pr.s : tab === 'hk' ? hk.lv + hk.sec + hk.snd : tab === 'kt' ? kt.field + kt.lv : tab === 'gb' ? gb.field + gb.lv : tab === 'rec' && recView ? 'l' + recView.kind + recView.f + recView.lv : '');
   if (scr !== lastScreen) { if (lastScreen) window.scrollTo(0, 0); lastScreen = scr; } // 画面が変わったら上から
+  document.body.classList.toggle('in-session', inSession()); // 問題に答えている間は下のタブを隠す（fitSheet の前: シートの位置が変わる）
+  if (tab === 'quiz') renderHead(); // テストは描いたときに始まるので、もどる先（カード）を描き直す
   fitSheet();
+}
+// 学習中（2026-11-30）: チャレンジ・ランダム/きろくから練習・試験の練習/模擬（結果の画面は除く）・ことばのテスト・大阪弁コース
+function inSession() {
+  if (tab === 'chal') return !!chal && !chal.done;
+  if (tab === 'mix') return !!mix && !!mix.items[mix.i];
+  if (tab === 'exam') return !!session && !session.done;
+  if (tab === 'quiz') return !!quiz && quiz.i < quiz.qs.length && quiz.qs.length > 0;
+  return tab === 'os';
 }
 
 document.addEventListener('input', (e) => {
@@ -138017,7 +138102,7 @@ function tileClick(t) {
     examView = g;
     if (groupOf(examSel) !== g) examSel = g === 'jlpt' ? sug : g === 'job' ? (state.profile.job ? 'f-' + state.profile.job : examSel) : g === 'talk' ? 'k-hogen' : 'r-kuuki';
   };
-  if (t === 'g:conv') { examView = 'conv'; conv.open = null; conv.from = null; if (conv.set === 'yakitori') { conv.set = 'region'; conv.cat = ''; } return true; }
+  if (t === 'g:conv') { examView = 'conv'; conv.open = null; return true; } // 2026-11-30: 焼鳥屋は ここだけ（関西の人。ほかの人は renderConvList で地域の方言に）
   if (t === 'g:os') { tab = 'os'; stopAudio(); return true; }
   if (t === 'mix') { stopAudio(); startMix(null, 'exam'); tab = 'mix'; return true; }
   if (t === 'g:yk') { tab = 'yk'; stopAudio(); return true; }
@@ -138104,11 +138189,12 @@ document.addEventListener('click', (e) => {
   if (d.act === 'ob-cancel') { editingProfile = false; delete $('#onboard').dataset.open; render(); return; }
   if (d.act === 'ob-save') {
     const level = +$('#onboard').dataset.level; const [job, shop] = ($('#ob-job').value || '').split(':');
+    const region = $('#ob-region') ? $('#ob-region').value : '';
     const first = !state.profile.done;
-    update(setProfile(state, { level, job: job || null, shop }));
+    update(setProfile(state, { level, job: job || null, shop, region }));
     editingProfile = false; delete $('#onboard').dataset.open;
     examSel = job ? 'f-' + job : suggestJlpt(state.level); session = null; idx = 0; quiz = null;
-    conv = { ...conv, ...convDefault(job || null), open: null }; // 会話も仕事に近い分類から
+    conv = { ...conv, ...convStart(state.profile), open: null }; // 会話も仕事に近い分類から（地域を えらんだら いちばん近い地域）
     if (first) tab = 'home'; else toast('ほぞんしました', 'Đã lưu');
     render(); return;
   }
