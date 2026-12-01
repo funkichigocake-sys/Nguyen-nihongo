@@ -309,6 +309,21 @@ select { width: 100%; min-height: var(--tap); border-radius: var(--r-sm); border
 .today .side { display: flex; flex-direction: column; gap: var(--s2); min-width: 0 }
 .streak { display: flex; align-items: center; gap: 6px; font: 900 var(--t-lg) var(--font-jp) }
 .streak .ti { width: 30px; height: 30px; flex: none }
+.countdown { display: flex; align-items: center; gap: 6px; font: 800 var(--t-sm) var(--font-jp); min-width: 0 }
+.countdown .ti { width: 24px; height: 24px; flex: none }
+.countdown b { font-size: var(--t-lg); color: var(--brand) }
+.countdown.soon b { color: var(--ng) }
+.real-table .secrow.cur { font-weight: 800 }
+.real-table .secrow.tot { border-bottom: 0 }
+.secrow.under b { color: var(--ng) }
+.secrow small { margin-left: 6px; color: var(--muted); font-weight: 600 }
+.secrow > b { white-space: nowrap }
+.real-sec-name { font: 800 var(--t-sm) var(--font-jp) }
+.real-guide { display: flex; flex-wrap: wrap; gap: 6px }
+.real-guide span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font: 700 var(--t-xs) var(--font-jp); color: var(--muted) }
+.real-guide span.here { border-color: var(--brand); color: inherit }
+.real-guide span.now { background: var(--brand); border-color: var(--brand); color: var(--on-brand) }
+#goal-date { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: inherit }
 .streak small { font: 700 var(--t-xs) var(--font-jp); color: var(--muted) }
 .lvrow { display: flex; align-items: center; gap: var(--s2); font: 900 var(--t-sm) var(--font-ui) }
 .lvrow .pbar { flex: 1; height: 10px } .lvrow .pbar i { background: var(--brand) }
@@ -135019,7 +135034,7 @@ Tシャツ	てぃーしゃつ	áo phông	4	生	n	6	ji,5d,5e,5f,5g
 
 return { VOCAB, VOCAB_IDS };
 })();
-const { USER_REGIONS, SLUG_REGION, regionRank, sortCatsByRegion, YK_REGION, ykConvOk, inAppBrowser, exportCode, importCode, playSfx, SFX, romaToKana, searchKana, VCATS, vocabEntries, rubyWord, dictSearch, dictFilter, vocabQuestion, makeVocabQuiz, moraCount, SPEED_TARGET, SPEED_MEASURED, RATE_MIN, RATE_MAX, clampRate, examRate, SPEED_STEPS, SLOW, SPEED_KEYS, speedLevel, speedPick, setSpeed, playRate, ttsRate, normLvs, levelsPool, toggleLv, TROPHY_SECS, EXTRA_TROPHIES, trophyProgress, bump, bestOf, markOpen, countMix, markSeen, weekends, qStatus, pickNext, pickMany, PICK_W, LV_TO_JLPT, SKILL_JLPT, OSAKA_JLPT, KIND_ORDER, allItems, levelPool, kindsOf, progressOf, TROPHY_TIERS, trophyTier, OVERALL_TROPHIES, awardTrophies, readBack, menuUnit, stepCount, countClip, osakaQuiz, YK_COUNTS, YK_CONDIMENT, YK_TO, YK_END, YK_END_TEXT, SHOPS, GOALS, XP_OK, XP_NG, XP_SESSION, XP_CHALLENGE, XP_HEARD, BADGES, defaultGame, parseGame, dayKey, dayNum, numKey, todayCount, streak, xpNeed, levelInfo, gainXp, review, isDue, recordPlay, goalJustCleared, setGoal, markHeard, regionOfConv, heardRegions, awardBadges, makeChallenge, makeItem, convDefault, convList, convCats, convNeighbor, convScript, CONV_RATES, speakerSegments, quietNear, STORE_KEY, LEVELS, CATS, REGS, TALKS, REGIONS, RULES, MIXED, levelOk, weakPool, trickPool, setLast, QUIZ_LEN, answerText, oftenMissed, qView, pickVariant, JOBS, JLPT, EXAMS, QTYPES, PASS_HINT, setProfile, suggestJlpt, examLabel, parseRich, plainText, examQuestions, examTypes, shuffleOrder, makePractice, makeMock, remainingMs, scoreMock, recordMock, examSummary, similarMeaning, defaultState, wordsFor, choiceCount, quizDir, makeQuestion, makeQuiz, setLearned, recordAnswer, setPrefs, summary, serialize, parseState, shuffle } = (() => {
+const { REAL_SECS, REAL_SEC_UI, REAL_CAP, REAL_SCORE, REAL_PART_UI, REAL_PART_UI45, realBase, realGuide, makeReal, realLeft, realStartSec, realEndSec, scoreReal, recordReal, GOAL_EXAMS, JLPT_OFFICIAL, firstSunday, jlptDates, setExamGoal, daysUntil, examCountdown, USER_REGIONS, SLUG_REGION, regionRank, sortCatsByRegion, YK_REGION, ykConvOk, inAppBrowser, exportCode, importCode, playSfx, SFX, romaToKana, searchKana, VCATS, vocabEntries, rubyWord, dictSearch, dictFilter, vocabQuestion, makeVocabQuiz, moraCount, SPEED_TARGET, SPEED_MEASURED, RATE_MIN, RATE_MAX, clampRate, examRate, SPEED_STEPS, SLOW, SPEED_KEYS, speedLevel, speedPick, setSpeed, playRate, ttsRate, normLvs, levelsPool, toggleLv, TROPHY_SECS, EXTRA_TROPHIES, trophyProgress, bump, bestOf, markOpen, countMix, markSeen, weekends, qStatus, pickNext, pickMany, PICK_W, LV_TO_JLPT, SKILL_JLPT, OSAKA_JLPT, KIND_ORDER, allItems, levelPool, kindsOf, progressOf, TROPHY_TIERS, trophyTier, OVERALL_TROPHIES, awardTrophies, readBack, menuUnit, stepCount, countClip, osakaQuiz, YK_COUNTS, YK_CONDIMENT, YK_TO, YK_END, YK_END_TEXT, SHOPS, GOALS, XP_OK, XP_NG, XP_SESSION, XP_CHALLENGE, XP_HEARD, BADGES, defaultGame, parseGame, dayKey, dayNum, numKey, todayCount, streak, xpNeed, levelInfo, gainXp, review, isDue, recordPlay, goalJustCleared, setGoal, markHeard, regionOfConv, heardRegions, awardBadges, makeChallenge, makeItem, convDefault, convList, convCats, convNeighbor, convScript, CONV_RATES, speakerSegments, quietNear, STORE_KEY, LEVELS, CATS, REGS, TALKS, REGIONS, RULES, MIXED, levelOk, weakPool, trickPool, setLast, QUIZ_LEN, answerText, oftenMissed, qView, pickVariant, JOBS, JLPT, EXAMS, QTYPES, PASS_HINT, setProfile, suggestJlpt, examLabel, parseRich, plainText, examQuestions, examTypes, shuffleOrder, makePractice, makeMock, remainingMs, scoreMock, recordMock, examSummary, similarMeaning, defaultState, wordsFor, choiceCount, quizDir, makeQuestion, makeQuiz, setLearned, recordAnswer, setPrefs, summary, serialize, parseState, shuffle } = (() => {
 // 画面に依存しない処理（レベル絞り込み・クイズ作成・記録）。すべて入力を変更しない純粋関数。
 const STORE_KEY = 'nihongo-viet:v1';
 const LEVELS = [1, 2, 3];
@@ -135075,7 +135090,7 @@ const QTYPES = ['kanji', 'vocab', 'grammar', 'casual', 'reading', 'listen', 'ski
 // furi=ふりがなを表示、vi=ベトナム語の訳・説明を自動で表示（どちらも画面の上で切り替え）
 function defaultState() {
   // stopOk=正解でも止まって意味を見る、sfx=効果音、quiet=音が出せないモード（台本を読んで答える）（2026-11-30）
-  return { v: 1, level: 1, cat: 'work', furi: true, vi: true, learned: {}, stats: {}, profile: { job: null, done: false }, mocks: {}, last: null, game: defaultGame(), mixLv: null, mixLvs: null, speed: {}, wordLv: null, wordDir: 'jp2vi', stopOk: false, sfx: true, quiet: false };
+  return { v: 1, level: 1, cat: 'work', furi: true, vi: true, learned: {}, stats: {}, profile: { job: null, done: false }, mocks: {}, last: null, game: defaultGame(), mixLv: null, mixLvs: null, speed: {}, wordLv: null, wordDir: 'jp2vi', stopOk: false, sfx: true, quiet: false, reals: {}, examGoal: null }; // reals=本番形式の点（180点）・examGoal=試験まで あと何日（2026-12-01）
 }
 // 「前回の続き」: 最後に始めた練習 { exam, type }
 function setLast(state, exam, type) { return { ...state, last: { exam, type: type || 'all' } }; }
@@ -135221,6 +135236,13 @@ function parseState(text) {
       if (EXAMS.includes(k) && m && [m.best, m.last, m.count].every((n) => Number.isInteger(n) && n >= 0)) mocks[k] = { best: m.best, last: m.last, count: m.count };
     }
   }
+  // 本番形式の点（2026-12-01。古いデータには無い）
+  const reals = {};
+  if (o.reals && typeof o.reals === 'object') {
+    for (const [k, m] of Object.entries(o.reals)) {
+      if (JLPT.includes(k) && m && [m.best, m.last, m.count, m.passed].every((n) => Number.isInteger(n) && n >= 0 && n <= 9999)) reals[k] = { best: Math.min(180, m.best), last: Math.min(180, m.last), count: m.count, passed: m.passed };
+    }
+  }
   let last = null;
   if (o.last && (EXAMS.includes(o.last.exam) || MIXED[o.last.exam]) && typeof o.last.type === 'string' && o.last.type.length <= 20) last = { exam: o.last.exam, type: o.last.type };
   // ランダム（ぜんぶ）で選んだレベル（2026-11-30 複数選択 mixLvs。古いデータの1つだけの mixLv も読む）
@@ -135229,7 +135251,8 @@ function parseState(text) {
   // 聞く問題の速さ（2026-11-30。レベル → 試験と同じ=1 に掛ける値。古いデータには無い → {}＝試験と同じ）
   const speed = {};
   if (o.speed && typeof o.speed === 'object') for (const k of SPEED_KEYS) if (SPEED_STEPS.includes(o.speed[k]) && o.speed[k] !== 1) speed[k] = o.speed[k];
-  return setPrefs({ ...d, learned, stats, profile, mocks, last, game: parseGame(o.game), mixLv, mixLvs, speed },{ level: o.level, cat: o.cat, furi: o.furi, vi: o.vi, wordLv: o.wordLv, wordDir: o.wordDir, stopOk: o.stopOk, sfx: o.sfx, quiet: o.quiet });
+  const g = o.examGoal && typeof o.examGoal === 'object' ? setExamGoal(d, { on: o.examGoal.on, exam: o.examGoal.exam, date: o.examGoal.date }).examGoal : null;
+  return setPrefs({ ...d, learned, stats, profile, mocks, reals, examGoal: g, last, game: parseGame(o.game), mixLv, mixLvs, speed },{ level: o.level, cat: o.cat, furi: o.furi, vi: o.vi, wordLv: o.wordLv, wordDir: o.wordDir, stopOk: o.stopOk, sfx: o.sfx, quiet: o.quiet });
 }
 // レベルの並びをそろえる（N5→N1 の順・重ねない・正しいものだけ）。1つも無ければ null
 function normLvs(a) { const out = JLPT.filter((l) => (a || []).includes(l)); return out.length ? out : null; }
@@ -135442,6 +135465,132 @@ function examSummary(qs, state, exam) {
   let ok = 0, ng = 0, tried = 0;
   for (const q of pool) { const s = state.stats[q.id]; if (s) { tried++; ok += s.ok; ng += s.ng; } }
   return { total: pool.length, tried, ok, ng, mock: state.mocks[exam] || null };
+}
+
+// ===== 本番形式（2026-12-01 ユーザー指示: JLPT の試験科目・試験時間のとおりに進める）=====
+// 試験時間（分）は 公式（2020年12月から N4・N5 は短く）。N5 20/40/30・N4 25/55/35・N3 30/70/40・N2 105/50・N1 110/55
+// 問題は このアプリの問題から（本番より少ないことがある）。セクションは 時間が来たら 次へ（前のセクションには もどれない）
+const REAL_SECS = {
+  N5: [['moji', 20, ['kanji', 'vocab']], ['bunpo', 40, ['grammar', 'reading']], ['chokai', 30, ['listen']]],
+  N4: [['moji', 25, ['kanji', 'vocab']], ['bunpo', 55, ['grammar', 'reading']], ['chokai', 35, ['listen']]],
+  N3: [['moji', 30, ['kanji', 'vocab']], ['bunpo', 70, ['grammar', 'reading']], ['chokai', 40, ['listen']]],
+  N2: [['gengo', 105, ['kanji', 'vocab', 'grammar', 'reading']], ['chokai', 50, ['listen']]],
+  N1: [['gengo', 110, ['kanji', 'vocab', 'grammar', 'reading']], ['chokai', 55, ['listen']]],
+};
+const REAL_SEC_UI = {
+  moji: ['言語知識{げんごちしき}（文字{もじ}・語彙{ごい}）', 'Kiến thức ngôn ngữ (Chữ, Từ vựng)'],
+  bunpo: ['言語知識{げんごちしき}（文法{ぶんぽう}）・読解{どっかい}', 'Kiến thức ngôn ngữ (Ngữ pháp) · Đọc hiểu'],
+  gengo: ['言語知識{げんごちしき}（文字{もじ}・語彙{ごい}・文法{ぶんぽう}）・読解{どっかい}', 'Kiến thức ngôn ngữ (Chữ, Từ vựng, Ngữ pháp) · Đọc hiểu'],
+  chokai: ['聴解{ちょうかい}', 'Nghe hiểu'],
+};
+// 1回の本番形式で出す 最大の数（読解は文章の数）
+const REAL_CAP = { kanji: 15, vocab: 15, grammar: 20, reading: 6, listen: 30 };
+// 得点区分（各60点・N4/N5 の言語知識・読解は120点）、合格点（180点中）、基準点（区分の最低点 = 満点の 19/60）
+const REAL_SCORE = {
+  N1: { pass: 100, parts: [['gengo', 60, ['kanji', 'vocab', 'grammar']], ['dokkai', 60, ['reading']], ['chokai', 60, ['listen']]] },
+  N2: { pass: 90, parts: [['gengo', 60, ['kanji', 'vocab', 'grammar']], ['dokkai', 60, ['reading']], ['chokai', 60, ['listen']]] },
+  N3: { pass: 95, parts: [['gengo', 60, ['kanji', 'vocab', 'grammar']], ['dokkai', 60, ['reading']], ['chokai', 60, ['listen']]] },
+  N4: { pass: 90, parts: [['gengo', 120, ['kanji', 'vocab', 'grammar', 'reading']], ['chokai', 60, ['listen']]] },
+  N5: { pass: 80, parts: [['gengo', 120, ['kanji', 'vocab', 'grammar', 'reading']], ['chokai', 60, ['listen']]] },
+};
+const REAL_PART_UI = {
+  gengo: ['言語知識{げんごちしき}', 'Kiến thức ngôn ngữ'], dokkai: ['読解{どっかい}', 'Đọc hiểu'], chokai: ['聴解{ちょうかい}', 'Nghe hiểu'],
+};
+const REAL_PART_UI45 = ['言語知識{げんごちしき}・読解{どっかい}', 'Kiến thức ngôn ngữ · Đọc hiểu'];
+const realBase = (max) => Math.round(max * 19 / 60);
+
+// 時間配分の目安: セクションの時間を 問題の種類ごとに（1問の目安 MOCK_MIN × 問題数 の割合）。合計はセクションの時間
+function realGuide(sec, items) {
+  const w = sec.types.map((t) => [t, items.filter((x) => x.type === t).length * MOCK_MIN[t]]).filter(([, n]) => n > 0);
+  const sum = w.reduce((s, [, n]) => s + n, 0);
+  if (!sum) return [];
+  const out = w.map(([t, n]) => [t, Math.max(1, Math.round(sec.min * n / sum))]);
+  out[out.length - 1][1] += sec.min - out.reduce((s, [, m]) => s + m, 0);
+  return out;
+}
+
+function makeReal(qs, exam, rng = Math.random, now = Date.now(), state = defaultState()) {
+  const items = [], sections = [];
+  for (const [id, min, types] of REAL_SECS[exam] || []) {
+    const got = [];
+    for (const t of types) {
+      const pool = examQuestions(qs, exam, t);
+      if (t === 'reading') { // 文章ごと（同じ文章の問題は つづけて）
+        const keys = shuffle([...new Set(pool.map((q) => q.pid || q.id))], rng).slice(0, REAL_CAP.reading);
+        for (const k of keys) got.push(...pool.filter((q) => (q.pid || q.id) === k));
+      } else got.push(...shuffle(pool, rng).slice(0, REAL_CAP[t]));
+    }
+    if (!got.length) continue;
+    const sec = { id, min, types, from: items.length, to: items.length + got.length };
+    sec.guide = realGuide(sec, got);
+    sections.push(sec);
+    items.push(...got.map((q) => ({ ...makeItem(q, state, rng), type: q.type })));
+  }
+  // brk = セクションの前の「休憩・はじめる前」の画面（時間は止まる）。secAt = いまのセクションを始めた時刻
+  return { exam, real: true, startedAt: now, minutes: sections.reduce((s, x) => s + x.min, 0), sections, sec: 0, secAt: null, brk: true, items };
+}
+// いまのセクションの残り時間（休憩中は そのセクションの時間）
+function realLeft(mock, now = Date.now()) {
+  const s = mock.sections[mock.sec];
+  if (!s) return 0;
+  return mock.brk || mock.secAt === null ? s.min * 60000 : Math.max(0, mock.secAt + s.min * 60000 - now);
+}
+function realStartSec(mock, now = Date.now()) { return { ...mock, brk: false, secAt: now }; }
+// セクションを終える: 次があれば 休憩へ、なければ null（提出）
+function realEndSec(mock) { return mock.sec + 1 < mock.sections.length ? { ...mock, sec: mock.sec + 1, brk: true, secAt: null } : null; }
+
+function scoreReal(qs, mock, answers) {
+  const base = scoreMock(qs, mock, answers);
+  const sc = REAL_SCORE[mock.exam];
+  const parts = sc.parts.map(([id, max, types]) => {
+    const its = mock.items.filter((it) => types.includes(it.type));
+    const ok = its.filter((it) => answers[it.id] === qView(qs.find((x) => x.id === it.id), it.v).answer).length;
+    const pts = its.length ? Math.round(ok / its.length * max) : null;
+    return { id, max, base: realBase(max), ok, total: its.length, pts };
+  });
+  const judged = parts.every((p) => p.pts !== null);
+  const score = parts.reduce((s, p) => s + (p.pts || 0), 0);
+  const pass = judged && score >= sc.pass && parts.every((p) => p.pts >= p.base);
+  return { ...base, real: { parts, score, max: 180, passLine: sc.pass, judged, pass } };
+}
+function recordReal(state, exam, score, pass) {
+  const r = (state.reals || {})[exam] || { best: 0, last: 0, count: 0, passed: 0 };
+  return { ...state, reals: { ...(state.reals || {}), [exam]: { best: Math.max(r.best, score), last: score, count: r.count + 1, passed: r.passed + (pass ? 1 : 0) } } };
+}
+
+// ===== 試験まで あと何日（2026-12-01 ユーザー指示: 受ける試験を えらんだら ホームの連続日数の下に。せっていで ON/OFF）=====
+// JLPT は 7月と12月の 第1日曜日（2026年12月6日は 公式に発表ずみ。それ以外は「予定」）
+const GOAL_EXAMS = [...JLPT.map((l) => ['jlpt-' + l, `JLPT ${l}`, `JLPT ${l}`]), ['jft', 'JFT-Basic', 'JFT-Basic'], ['skill', '特定技能{とくていぎのう}の 試験{しけん}', 'Kỳ thi Kỹ năng đặc định'], ['other', 'ほかの 試験{しけん}', 'Kỳ thi khác']];
+const JLPT_OFFICIAL = ['2026-12-06'];
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+function firstSunday(y, m) { const d = new Date(y, m - 1, 1); d.setDate(1 + ((7 - d.getDay()) % 7)); return ymd(d); }
+function jlptDates(now = Date.now(), n = 2) {
+  const t = ymd(new Date(now)), y = new Date(now).getFullYear(), out = [];
+  for (let yy = y; yy <= y + 2; yy++) for (const m of [7, 12]) { const d = firstSunday(yy, m); if (d >= t) out.push(d); }
+  return out.slice(0, n).map((d) => ({ date: d, official: JLPT_OFFICIAL.includes(d) }));
+}
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+function setExamGoal(state, g) {
+  const cur = state.examGoal || { on: true, exam: null, date: null };
+  const out = { ...cur };
+  if (typeof g.on === 'boolean') out.on = g.on;
+  if (g.exam === null || GOAL_EXAMS.some(([k]) => k === g.exam)) out.exam = g.exam;
+  if (g.date === null || (typeof g.date === 'string' && DATE_RE.test(g.date) && !isNaN(new Date(g.date + 'T00:00:00')))) out.date = g.date;
+  return { ...state, examGoal: out };
+}
+// 試験の日までの日数（今日が試験日なら 0、すぎたら マイナス）
+function daysUntil(date, now = Date.now()) {
+  const [y, m, d] = date.split('-').map(Number); const t = new Date(now);
+  return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(t.getFullYear(), t.getMonth(), t.getDate())) / 86400000);
+}
+// ホームに出すか: ON・試験と日を えらんでいて・まだ すぎていない
+function examCountdown(state, now = Date.now()) {
+  const g = state.examGoal;
+  if (!g || !g.on || !g.exam || !g.date) return null;
+  const days = daysUntil(g.date, now);
+  if (days < 0) return null;
+  const e = GOAL_EXAMS.find(([k]) => k === g.exam);
+  return { days, exam: g.exam, ja: e[1], vi: e[2], date: g.date };
 }
 
 // ===== 会話を聞いて学ぶ（src/conv.js）=====
@@ -136084,7 +136233,7 @@ function playSfx(ctx, ok, vol = 0.12) {
 }
 
 
-return { USER_REGIONS, SLUG_REGION, regionRank, sortCatsByRegion, YK_REGION, ykConvOk, inAppBrowser, exportCode, importCode, playSfx, SFX, romaToKana, searchKana, VCATS, vocabEntries, rubyWord, dictSearch, dictFilter, vocabQuestion, makeVocabQuiz, moraCount, SPEED_TARGET, SPEED_MEASURED, RATE_MIN, RATE_MAX, clampRate, examRate, SPEED_STEPS, SLOW, SPEED_KEYS, speedLevel, speedPick, setSpeed, playRate, ttsRate, normLvs, levelsPool, toggleLv, TROPHY_SECS, EXTRA_TROPHIES, trophyProgress, bump, bestOf, markOpen, countMix, markSeen, weekends, qStatus, pickNext, pickMany, PICK_W, LV_TO_JLPT, SKILL_JLPT, OSAKA_JLPT, KIND_ORDER, allItems, levelPool, kindsOf, progressOf, TROPHY_TIERS, trophyTier, OVERALL_TROPHIES, awardTrophies, readBack, menuUnit, stepCount, countClip, osakaQuiz, YK_COUNTS, YK_CONDIMENT, YK_TO, YK_END, YK_END_TEXT, SHOPS, GOALS, XP_OK, XP_NG, XP_SESSION, XP_CHALLENGE, XP_HEARD, BADGES, defaultGame, parseGame, dayKey, dayNum, numKey, todayCount, streak, xpNeed, levelInfo, gainXp, review, isDue, recordPlay, goalJustCleared, setGoal, markHeard, regionOfConv, heardRegions, awardBadges, makeChallenge, makeItem, convDefault, convList, convCats, convNeighbor, convScript, CONV_RATES, speakerSegments, quietNear, STORE_KEY, LEVELS, CATS, REGS, TALKS, REGIONS, RULES, MIXED, levelOk, weakPool, trickPool, setLast, QUIZ_LEN, answerText, oftenMissed, qView, pickVariant, JOBS, JLPT, EXAMS, QTYPES, PASS_HINT, setProfile, suggestJlpt, examLabel, parseRich, plainText, examQuestions, examTypes, shuffleOrder, makePractice, makeMock, remainingMs, scoreMock, recordMock, examSummary, similarMeaning, defaultState, wordsFor, choiceCount, quizDir, makeQuestion, makeQuiz, setLearned, recordAnswer, setPrefs, summary, serialize, parseState, shuffle };
+return { REAL_SECS, REAL_SEC_UI, REAL_CAP, REAL_SCORE, REAL_PART_UI, REAL_PART_UI45, realBase, realGuide, makeReal, realLeft, realStartSec, realEndSec, scoreReal, recordReal, GOAL_EXAMS, JLPT_OFFICIAL, firstSunday, jlptDates, setExamGoal, daysUntil, examCountdown, USER_REGIONS, SLUG_REGION, regionRank, sortCatsByRegion, YK_REGION, ykConvOk, inAppBrowser, exportCode, importCode, playSfx, SFX, romaToKana, searchKana, VCATS, vocabEntries, rubyWord, dictSearch, dictFilter, vocabQuestion, makeVocabQuiz, moraCount, SPEED_TARGET, SPEED_MEASURED, RATE_MIN, RATE_MAX, clampRate, examRate, SPEED_STEPS, SLOW, SPEED_KEYS, speedLevel, speedPick, setSpeed, playRate, ttsRate, normLvs, levelsPool, toggleLv, TROPHY_SECS, EXTRA_TROPHIES, trophyProgress, bump, bestOf, markOpen, countMix, markSeen, weekends, qStatus, pickNext, pickMany, PICK_W, LV_TO_JLPT, SKILL_JLPT, OSAKA_JLPT, KIND_ORDER, allItems, levelPool, kindsOf, progressOf, TROPHY_TIERS, trophyTier, OVERALL_TROPHIES, awardTrophies, readBack, menuUnit, stepCount, countClip, osakaQuiz, YK_COUNTS, YK_CONDIMENT, YK_TO, YK_END, YK_END_TEXT, SHOPS, GOALS, XP_OK, XP_NG, XP_SESSION, XP_CHALLENGE, XP_HEARD, BADGES, defaultGame, parseGame, dayKey, dayNum, numKey, todayCount, streak, xpNeed, levelInfo, gainXp, review, isDue, recordPlay, goalJustCleared, setGoal, markHeard, regionOfConv, heardRegions, awardBadges, makeChallenge, makeItem, convDefault, convList, convCats, convNeighbor, convScript, CONV_RATES, speakerSegments, quietNear, STORE_KEY, LEVELS, CATS, REGS, TALKS, REGIONS, RULES, MIXED, levelOk, weakPool, trickPool, setLast, QUIZ_LEN, answerText, oftenMissed, qView, pickVariant, JOBS, JLPT, EXAMS, QTYPES, PASS_HINT, setProfile, suggestJlpt, examLabel, parseRich, plainText, examQuestions, examTypes, shuffleOrder, makePractice, makeMock, remainingMs, scoreMock, recordMock, examSummary, similarMeaning, defaultState, wordsFor, choiceCount, quizDir, makeQuestion, makeQuiz, setLearned, recordAnswer, setPrefs, summary, serialize, parseState, shuffle };
 })();
 const DEMO = false; /*@DEMO@*/
 const QUESTIONS = [...EXAM_N54, ...EXAM_N32, ...EXAM_FA, ...EXAM_FB, ...EXAM_TA, ...EXAM_TB, ...EXAM_RA, ...EXAM_RB, ...EXAM_RC, ...EXAM_LI, ...EXAM_LP, ...EXAM_G600, ...EXAM_KT, ...EXAM_GB]; // EXAM_GB: 注意されたときの こたえ方（場面の4択）。EXAM_LP: 2026-11-30 の聞く問題（N5〜N1・特定技能）。EXAM_G600: ユーザーの問題集（Gemini 作）。EXAM_KT: 職場のカタカナ語（意味の4択）
@@ -136617,7 +136766,7 @@ function headInfo() {
   if (tab === 'kt') return T('職場{しょくば}の カタカナ語{ご}', 'Từ katakana ở chỗ làm', `data-tab="${kt.from}"`);
   if (tab === 'rec') return T('きろく', 'Kết quả', 'data-tab="home"');
   if (tab === 'set') return T('せってい', 'Cài đặt', 'data-tab="home"');
-  if (session) { const l = examLabel(session.exam); return T(session.mode === 'mock' ? '模擬試験{もぎしけん}' : '練習{れんしゅう}', session.mode === 'mock' ? 'Thi thử' : 'Luyện tập', 'data-act="ex-home"', l); }
+  if (session) { const l = examLabel(session.exam); return T(session.real ? '本番形式{ほんばんけいしき}' : session.mode === 'mock' ? '模擬試験{もぎしけん}' : '練習{れんしゅう}', session.real ? 'Thi dạng thật' : session.mode === 'mock' ? 'Thi thử' : 'Luyện tập', 'data-act="ex-home"', l); }
   if (examView === 'conv') return T('会話{かいわ}を 聞{き}く', 'Nghe hội thoại', conv.open ? 'data-act="conv-list"' : 'data-act="tiles"');
   if (examView === 'tiles') return T('しけん・れんしゅう', 'Luyện thi', 'data-tab="home"');
   const G = { jlpt: ['日本語能力試験{にほんごのうりょくしけん}', 'JLPT'], job: ['仕事{しごと}の 試験{しけん}', 'Thi kỹ năng nghề'], talk: ['話{はな}す 日本語{にほんご}', 'Tiếng Nhật giao tiếp'], rule: ['日本{にほん}の ルール', 'Quy tắc ở Nhật'] }[examView] || ['しけん', 'Luyện thi'];
@@ -136656,6 +136805,14 @@ function renderHome() {
     </div>
   </div>`;
 }
+// 試験まで あと何日（2026-12-01 ユーザー指示: 連続日数の下。受ける試験と日を えらんだら出る・せっていで ON/OFF）
+function countdownHtml() {
+  const c = examCountdown(state);
+  if (!c) return '';
+  return `<div class="countdown${c.days <= 7 ? ' soon' : ''}" id="countdown">${ic('ui-cal')}${c.days
+    ? `<span><span lang="ja">${richHtml(`${c.ja}まで あと`)} <b>${c.days}</b>${richHtml('日{にち}')}</span>${sub(`Còn ${c.days} ngày đến ${c.vi}`)}</span>`
+    : `<span><span lang="ja">${richHtml(`今日{きょう}は ${c.ja}！ がんばって`)}</span>${sub(`Hôm nay thi ${c.vi}! Cố lên!`)}</span>`}</div>`;
+}
 // 今日の目標の輪・連続日数・レベル（ホームと きろく）
 function todayHtml() {
   const g = gameOf(state), n = todayCount(state), st = streak(state), L = levelInfo(g.xp);
@@ -136664,6 +136821,7 @@ function todayHtml() {
     <div class="ring${p >= 1 ? ' done' : ''}" role="img" aria-label="今日 ${n} / ${g.goal}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="bg" cx="50" cy="50" r="42" fill="none" stroke-width="10"/><circle class="fg" cx="50" cy="50" r="42" fill="none" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C * (1 - p)).toFixed(1)}"/></svg><span class="rn" id="ring-n">${Math.min(n, 999)}<small lang="ja">/ ${g.goal}</small></span></div>
     <div class="side">
       <div class="streak" id="streak">${ic('ui-flame')}<span lang="ja">${richHtml(`${st}日{にち}`)}</span><small lang="ja">${richHtml('れんぞく')}</small></div>
+      ${countdownHtml()}
       <div lang="ja" class="note">${p >= 1 ? jv('今日{きょう}の 分{ぶん}は クリア！', 'Đã xong hôm nay!') : jv(`今日{きょう}は あと ${g.goal - n}問{もん}`, `Hôm nay còn ${g.goal - n} câu`)}</div>
       <div class="lvrow" id="lv"><span>Lv ${L.level}</span><span class="pbar" aria-hidden="true"><i style="width:${Math.round(L.into / L.need * 100)}%"></i></span><small>${L.into} / ${L.need} XP</small></div>
     </div>
@@ -136880,6 +137038,23 @@ function chalClick(d) {
 }
 
 // ===== せってい: レベル・仕事・表示の ON/OFF =====
+// せってい: 受ける試験と日（2026-12-01）。JLPT は 7月・12月の第1日曜日から えらべる（ほかの日も 入れられる）
+const dateJa = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${y}年{ねん}${m}月{がつ}${dd}日{にち}（${'日月火水木金土'[new Date(y, m - 1, dd).getDay()]}）`; };
+function goalSetHtml(sw) {
+  const g = state.examGoal || { on: true, exam: null, date: null };
+  const c = examCountdown(state);
+  const opts = `<option value="">— えらぶ${state.vi ? ' · Chọn' : ''} —</option>` + GOAL_EXAMS.map(([k, ja, vi]) => `<option value="${k}" ${g.exam === k ? 'selected' : ''}>${esc(plainText(ja))}${state.vi && vi !== ja ? ' · ' + esc(vi) : ''}</option>`).join('');
+  const isJ = g.exam && g.exam.startsWith('jlpt-');
+  const days = isJ ? `<div class="seg two" id="goal-dates">${jlptDates().map((x) => `<button type="button" data-goal-date="${x.date}" aria-pressed="${g.date === x.date}"><span lang="ja">${richHtml(dateJa(x.date))}</span>${x.official ? '' : `<small lang="ja">${richHtml('予定{よてい}')}</small>${sub('Dự kiến')}`}</button>`).join('')}</div>` : '';
+  return `<div class="panel" id="set-goal"><h3>${jv('受{う}ける 試験{しけん}', 'Kỳ thi sẽ dự')}</h3>
+    <div>${sw('toggle-goal', 'set-goal-on', g.on, '「試験{しけん}まで あと 何日{なんにち}」を ホームに 出{だ}す', 'Hiện “còn bao nhiêu ngày đến kỳ thi” ở trang chủ', '試験{しけん}と 日{ひ}を えらぶと、連続{れんぞく}の 日数{にっすう}の 下{した}に 出{で}ます', 'Chọn kỳ thi và ngày thi thì sẽ hiện dưới số ngày liên tiếp')}</div>
+    <label class="label" for="goal-exam">${jv('試験{しけん}', 'Kỳ thi', true)}</label><select id="goal-exam">${opts}</select>
+    ${days}
+    ${g.exam ? `<label class="label" for="goal-date">${jv(isJ ? '試験{しけん}の 日{ひ}（ちがう 日{ひ}の ときは ここで）' : '試験{しけん}の 日{ひ}', isJ ? 'Ngày thi (nếu khác thì chọn ở đây)' : 'Ngày thi', true)}</label><input type="date" id="goal-date" value="${esc(g.date || '')}">` : ''}
+    ${c ? `<p class="note" id="goal-left">${jv(c.days ? `あと ${c.days}日{にち}` : '今日{きょう}が 試験{しけん}の 日{ひ}です', c.days ? `Còn ${c.days} ngày` : 'Hôm nay là ngày thi')}</p>` : g.exam && g.date && daysUntil(g.date) < 0 ? `<p class="note">${jv('この 日{ひ}は もう すぎました。つぎの 日{ひ}を えらんでください。', 'Ngày này đã qua. Hãy chọn ngày tiếp theo.')}</p>` : ''}
+    ${isJ ? `<p class="note">${jv('JLPT は 7月{がつ}と 12月{がつ}の 第{だい}1日曜日{にちようび}です。「予定{よてい}」の 日{ひ}は 公式{こうしき}の 発表{はっぴょう}を 確{たし}かめてください。', 'JLPT thi vào Chủ nhật đầu tiên của tháng 7 và tháng 12. Ngày “dự kiến” hãy kiểm tra thông báo chính thức.')}</p>` : ''}
+  </div>`;
+}
 function renderSettings() {
   const j = jobOf(state.profile.job), reg = regionOf(state.profile.region);
   const sw = (act, id, on, ja, vi, dja, dvi) => `<button class="switch" type="button" data-act="${act}" id="${id}" aria-pressed="${on}"><span class="tt"><span lang="ja">${richHtml(ja)}</span>${sub(vi)}<small lang="ja">${richHtml(dja)}</small>${sub(dvi)}</span><span class="sw" aria-hidden="true"></span></button>`;
@@ -136893,6 +137068,7 @@ function renderSettings() {
       <div><span lang="ja"><b>${state.profile.shop === 'yakitori' ? richHtml(YK_JOB.ja) : j ? richHtml(j.ja) : 'まだ きまっていない'}</b></span>${sub(state.profile.shop === 'yakitori' ? YK_JOB.vi : j ? j.vi : 'Chưa quyết định')}</div>
       <div id="set-region"><span class="note" lang="ja">${richHtml('住{す}んでいる 地域{ちいき}')}: </span><span lang="ja"><b>${reg ? richHtml(regionShort(reg)) : 'えらんでいない'}</b></span>${sub(reg ? reg.vi : 'Chưa chọn')}</div>
       <button class="btn" type="button" data-act="edit-profile">${bjv('しごと・地域{ちいき}を 変{か}える', 'Thay đổi nghề, khu vực')}</button></div>
+    ${goalSetHtml(sw)}
     <div class="panel"><h3>${jv('ひょうじ', 'Hiển thị')}</h3>
       <div>${sw('toggle-furi', 'set-furi', state.furi, 'ふりがな', 'Furigana', '漢字{かんじ}の 上{うえ}に 読{よ}み方{かた}', 'Cách đọc trên chữ Kanji')}
       ${sw('toggle-vi', 'set-vi', state.vi, 'ベトナム語{ご}', 'Tiếng Việt', 'OFF の ときは、ボタンで 1つずつ 見{み}られます', 'Khi TẮT, có nút để xem từng câu')}</div>
@@ -137117,7 +137293,10 @@ const fmtTime = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s
 
 function startSession(mode, exam, type) {
   showVi = false; showExp = false; cancelAuto(); sbIdx = {};
-  if (mode === 'mock') {
+  if (mode === 'real') { // 本番形式（2026-12-01）: 模擬試験と同じ答え方。セクション・休憩・聴解は1回だけ
+    const m = makeReal(QUESTIONS, exam, Math.random, Date.now(), state);
+    session = { mode: 'mock', real: true, exam, type: 'all', items: m.items, mock: m, i: 0, answers: {}, played: {}, done: false };
+  } else if (mode === 'mock') {
     const m = makeMock(QUESTIONS, exam, Math.random, Date.now(), state);
     session = { mode, exam, type: 'all', items: m.items, mock: m, i: 0, answers: {}, done: false };
   } else {
@@ -137129,26 +137308,39 @@ function startSession(mode, exam, type) {
 
 function finishMock() {
   if (!session || session.mode !== 'mock' || session.done) return;
-  const r = scoreMock(QUESTIONS, session.mock, session.answers);
+  const r = session.real ? scoreReal(QUESTIONS, session.mock, session.answers) : scoreMock(QUESTIONS, session.mock, session.answers);
   const before = state;
   let s = state;
   for (const it of session.items) { const ok = session.answers[it.id] === qView(qById(it.id), it.v).answer; s = recordPlay(recordAnswer(s, it.id, ok), it.id, ok); }
-  update(gainXp(recordMock(s, session.exam, r.pct), XP_SESSION));
+  update(gainXp(session.real ? recordReal(s, session.exam, r.real.score, r.real.pass) : recordMock(s, session.exam, r.pct), XP_SESSION));
   afterGain(before);
   session.done = true; session.result = r; session.confirm = false;
   stopTimer(); window.scrollTo(0, 0);
 }
 
+// 本番形式: いまのセクションを終える（時間切れ・自分で）。最後なら提出して true
+function endRealSec() {
+  const nx = realEndSec(session.mock);
+  stopAudio(); session.confirm = false;
+  if (!nx) { finishMock(); return true; }
+  session.mock = nx; session.i = nx.sections[nx.sec].from; window.scrollTo(0, 0);
+  return false;
+}
 function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
 function ensureTimer() {
   if (!session || session.mode !== 'mock' || session.done) return stopTimer();
   if (timerId) return;
   timerId = setInterval(() => {
     if (!session || session.mode !== 'mock' || session.done) return stopTimer();
-    const left = remainingMs(session.mock);
+    if (session.real && session.mock.brk) return; // 休憩・はじめる前は 時間が止まる
+    const left = session.real ? realLeft(session.mock) : remainingMs(session.mock);
     const el = $('#timer');
     if (el) { el.textContent = fmtTime(left); el.classList.toggle('low', left < 60000); }
-    if (left <= 0) { finishMock(); render(); toast('時間{じかん}です。提出{ていしゅつ}しました', 'Hết giờ! Đã nộp bài'); }
+    if (session.real) realGuideMark();
+    if (left <= 0) {
+      if (session.real) { const last = endRealSec(); render(); toast(last ? '時間{じかん}です。提出{ていしゅつ}しました' : '時間{じかん}です。つぎの セクションへ', last ? 'Hết giờ! Đã nộp bài' : 'Hết giờ! Sang phần tiếp theo'); return; }
+      finishMock(); render(); toast('時間{じかん}です。提出{ていしゅつ}しました', 'Hết giờ! Đã nộp bài');
+    }
   }, 500);
 }
 
@@ -137194,7 +137386,7 @@ function renderExamHome() {
   const inGroup = groupOf(examSel) === examView;
   return `<div class="stack lg">
     ${panels[examView]}
-    ${inGroup ? `<div class="panel" id="exam-panel"><h3><span lang="ja">${richHtml(lab.ja)}</span>${sub(lab.vi)}</h3>${body}</div>` : `<p class="note">${jv('上{うえ}から えらんでください', 'Hãy chọn một mục ở trên.')}</p>`}
+    ${inGroup ? `<div class="panel" id="exam-panel"><h3><span lang="ja">${richHtml(lab.ja)}</span>${sub(lab.vi)}</h3>${body}${JLPT.includes(examSel) && types.length ? realHomeHtml(examSel) : ''}</div>` : `<p class="note">${jv('上{うえ}から えらんでください', 'Hãy chọn một mục ở trên.')}</p>`}
     <p class="note">${jv(DISCLAIMER[0], DISCLAIMER[1])}</p>
   </div>`;
 }
@@ -137284,7 +137476,8 @@ function renderQuestion(q, it, n, total) {
   return `${sb}
     <div class="instr" lang="ja"><b>${richHtml(tja)}</b>　${richHtml(ins)}${sub(insVi)}</div>
     ${it.v ? `<div class="redo" id="redo">${jv('よく まちがえる 問題{もんだい}なので、言{い}い方{かた}を 変{か}えて 出{だ}します', 'Câu hỏi theo cách khác (vì bạn hay sai câu này)')}</div>` : ''}
-    ${listen ? `<div class="player"><button class="btn primary" type="button" data-act="listen" id="play"><span class="bi">${SPK_SVG}</span>${bjv('きく', 'Nghe')}</button><button class="btn" type="button" data-act="listen-slow">${bjv('ゆっくり', 'Nghe chậm')}</button></div>${speedHtml(q.exam)}${v.script ? quietBtn() : ''}` : ''}
+    ${listen && ss.real && !ss.done ? `<div class="player"><button class="btn primary" type="button" data-act="listen" id="play" ${ss.played[it.id] ? 'disabled' : ''}><span class="bi">${SPK_SVG}</span>${bjv(ss.played[it.id] ? 'きいた（1回{かい}だけ）' : 'きく（1回{かい}だけ）', ss.played[it.id] ? 'Đã nghe (chỉ 1 lần)' : 'Nghe (chỉ 1 lần)')}</button></div>${v.script ? quietBtn() : ''}` : ''}
+    ${listen && !(ss.real && !ss.done) ? `<div class="player"><button class="btn primary" type="button" data-act="listen" id="play"><span class="bi">${SPK_SVG}</span>${bjv('きく', 'Nghe')}</button><button class="btn" type="button" data-act="listen-slow">${bjv('ゆっくり', 'Nghe chậm')}</button></div>${speedHtml(q.exam)}${v.script ? quietBtn() : ''}` : ''}
     ${v.passage ? `<div class="passage" lang="ja">${samePassage ? `<span class="note">${richHtml('（前{まえ}の 問題{もんだい}と 同{おな}じ 文章{ぶんしょう}）')}</span>\n` : ''}${richHtml(v.passage)}</div>` : ''}
     ${media.image && !v.pic ? `<figure class="pic" id="gen-img"><img src="${esc(media.image)}" alt="" style="display:block;width:100%;height:auto" onerror="this.closest('figure').remove()"></figure>` : ''}
     ${media.video ? (showVideo ? `<video id="gen-video" src="${esc(media.video)}" controls playsinline style="width:100%;border-radius:12px;background:#000"></video>` : `<button class="btn" type="button" data-act="show-video" id="video-btn">${bjv('▶ どうがを 見{み}る', 'Xem video')}</button>`) : ''}
@@ -137327,11 +137520,11 @@ function renderSession() {
         ${state.vi ? exp : `<details class="exp"><summary>${jv('かいせつ（ベトナム語{ご}）を 見{み}る', 'Xem giải thích')}</summary>${exp}</details>`}${srcHtml(q, v)}</details>`;
     }).join('');
     return `<div class="stack lg">${head('', null)}
-      <div class="quiz-q"><div class="label">${jv('もぎしけんの けっか', 'Kết quả thi thử', true)}</div><div class="score" id="score">${r.ok} / ${r.total}</div><div><b>${r.pct}%</b></div>${r.passHint ? fbHtml(true, 'pass', '', '', false).replace(jv('せいかい！', 'Đúng rồi!'), jv('合格{ごうかく}の めやす（60%以上{いじょう}）', 'Đạt mức tham khảo (60% trở lên)')) : `<div class="feedback ng">${NG_SVG}<span>${jv('合格{ごうかく}の めやす（60%）まで もう少{すこ}し', 'Chưa đạt mức tham khảo (60%)')}</span></div>`}</div>
+      ${ss.real ? realResultHtml(r) : `      <div class="quiz-q"><div class="label">${jv('もぎしけんの けっか', 'Kết quả thi thử', true)}</div><div class="score" id="score">${r.ok} / ${r.total}</div><div><b>${r.pct}%</b></div>${r.passHint ? fbHtml(true, 'pass', '', '', false).replace(jv('せいかい！', 'Đúng rồi!'), jv('合格{ごうかく}の めやす（60%以上{いじょう}）', 'Đạt mức tham khảo (60% trở lên)')) : `<div class="feedback ng">${NG_SVG}<span>${jv('合格{ごうかく}の めやす（60%）まで もう少{すこ}し', 'Chưa đạt mức tham khảo (60%)')}</span></div>`}</div>
       <div class="panel">${secs}</div>
-      <p class="note">${jv('めやすです。本当{ほんとう}の 試験{しけん}は 点{てん}の 出{だ}し方{かた}が ちがい、分野{ぶんや}ごとの 最低点{さいていてん}も あります。', 'Chỉ là ước tính. Kỳ thi thật tính điểm theo cách khác và có điểm tối thiểu cho từng phần.')}</p>
+      <p class="note">${jv('めやすです。本当{ほんとう}の 試験{しけん}は 点{てん}の 出{だ}し方{かた}が ちがい、分野{ぶんや}ごとの 最低点{さいていてん}も あります。', 'Chỉ là ước tính. Kỳ thi thật tính điểm theo cách khác và có điểm tối thiểu cho từng phần.')}</p>`}
       <div class="label">${jv('こたえと かいせつ', 'Xem lại đáp án', true)}</div><div class="review">${rev}</div>
-      <button class="btn primary" type="button" data-act="mock">${bjv('もう一度{いちど} うける', 'Thi lại')}</button>
+      <button class="btn primary" type="button" data-act="${ss.real ? 'real' : 'mock'}">${bjv('もう一度{いちど} うける', 'Thi lại')}</button>
       <button class="btn" type="button" data-act="ex-home">${bjv('もどる', 'Quay lại')}</button>
     </div>`;
   }
@@ -137339,6 +137532,7 @@ function renderSession() {
   if (ss.mode === 'practice') {
     return `<div class="stack lg">${head(`<span class="n">${ss.i + 1} <small>/ ${total}</small></span>`, Math.round(ss.i / total * 100))}${renderQuestion(q, it, ss.i, total)}</div>`;
   }
+  if (ss.real) return renderReal(head);
   const left = remainingMs(ss.mock);
   const answeredN = ss.items.filter((x) => ss.answers[x.id] !== undefined).length;
   const dots = ss.items.map((x, k) => `<button type="button" data-goto="${k}" class="${ss.answers[x.id] !== undefined ? 'done' : ''} ${k === ss.i ? 'cur' : ''}" aria-label="問${k + 1}">${k + 1}</button>`).join('');
@@ -137350,6 +137544,79 @@ function renderSession() {
       <div class="row"><button class="btn" type="button" data-act="mk-prev" ${ss.i === 0 ? 'disabled' : ''}>${bjv('◀ まえ', 'Trước')}</button><button class="btn" type="button" data-act="mk-next" ${ss.i + 1 >= total ? 'disabled' : ''}>${bjv('つぎ ▶', 'Tiếp')}</button></div>
       ${confirm || `<button class="btn primary" type="button" data-act="submit"><span><span lang="ja">${richHtml('提出{ていしゅつ}する')}（${answeredN} / ${total}）</span>${sub('Nộp bài')}</span></button>`}
     </div>`;
+}
+
+// ===== 本番形式（2026-12-01 ユーザー指示: 模擬試験の下に。JLPT の試験科目・試験時間のとおりに・時間配分も見せる）=====
+const fun = (n) => `${n}分{${[0, 1, 3, 4, 6, 8].includes(n % 10) ? 'ぷん' : 'ふん'}}`;
+const secName = (s, k) => jv(`${k + 1}. ${REAL_SEC_UI[s.id][0]}`, REAL_SEC_UI[s.id][1], true);
+const guideRows = (s) => s.guide.map(([t, n]) => `<div class="secrow"><span>${jv(TYPE_UI[t][0], TYPE_UI[t][1], true)}</span><b lang="ja">${richHtml(`めやす ${fun(n)}`)}</b></div>`).join('');
+function realHomeHtml(exam) {
+  const m = makeReal(QUESTIONS, exam, () => 0.5, 0, state);
+  if (!m.sections.length) return '';
+  const r = (state.reals || {})[exam];
+  const rows = m.sections.map((s, k) => `<div class="secrow"><span>${secName(s, k)}</span><b lang="ja">${richHtml(fun(s.min))}</b></div>`).join('');
+  return `<div id="real-home">
+    <div class="label">${jv('本番形式{ほんばんけいしき}', 'Thi theo dạng thật', true)}</div>
+    <div class="real-table" id="real-table">${rows}<div class="secrow tot"><span>${jv('合計{ごうけい}', 'Tổng', true)}</span><b lang="ja">${richHtml(fun(m.minutes))}</b></div></div>
+    ${r ? `<p class="note" id="real-best">${jv(`前回{ぜんかい} ${r.last}点{てん} · 最高{さいこう} ${r.best}点{てん}（180点{てん}中{ちゅう}）`, `Lần trước ${r.last} điểm · Cao nhất ${r.best} điểm (trên 180)`)}</p>` : ''}
+    <button class="btn brand" type="button" data-act="real" id="real-start"><span class="bi">${iconSvg('ui-exam')}</span><span><span lang="ja">${richHtml(`本番形式{ほんばんけいしき}で うける · ${m.items.length}問{もん} / ${fun(m.minutes)}`)}</span>${sub(`Thi dạng thật · ${m.items.length} câu / ${m.minutes} phút`)}</span></button>
+    <p class="note">${jv(`日本語能力試験{にほんごのうりょくしけん}と 同{おな}じ 科目{かもく}・時間{じかん}です。時間{じかん}が 来{き}たら つぎの 科目{かもく}へ（もどれません）。聴解{ちょうかい}の 音声{おんせい}は 1回{かい}だけ。点{てん}は 180点{てん}満点{まんてん}の めやす（合格点{ごうかくてん} ${REAL_SCORE[exam].pass}点{てん}）。問題{もんだい}の 数{かず}は 本番{ほんばん}より 少{すく}ない ことが あります。`, `Cùng môn thi và thời gian như kỳ thi JLPT. Hết giờ sẽ sang môn tiếp theo (không quay lại được). Bài nghe chỉ nghe 1 lần. Điểm là ước tính trên 180 (điểm đỗ ${REAL_SCORE[exam].pass}). Số câu có thể ít hơn đề thật.`)}</p>
+  </div>`;
+}
+// 時間配分の めやす: いま 何分目か → どの種類の 時間か（タイマーごとに 印を動かす）
+function realGuideMark() {
+  const box = $('#real-guide'); if (!box || !session || !session.real) return;
+  const m = session.mock, s = m.sections[m.sec];
+  const used = (s.min * 60000 - realLeft(m)) / 60000;
+  let acc = 0, cur = -1;
+  s.guide.forEach(([, n], k) => { if (cur < 0 && used < acc + n) cur = k; acc += n; });
+  box.querySelectorAll('[data-g]').forEach((el, k) => el.classList.toggle('now', k === cur));
+}
+function renderReal(head) {
+  const ss = session, m = ss.mock, s = m.sections[m.sec];
+  const table = m.sections.map((x, k) => `<div class="secrow${k === m.sec ? ' cur' : ''}"><span>${k < m.sec ? '✓ ' : k === m.sec ? '▶ ' : ''}${secName(x, k)}</span><b lang="ja">${richHtml(fun(x.min))}</b></div>`).join('');
+  if (m.brk) {
+    const first = m.sec === 0;
+    return `<div class="stack lg" id="real-brk">${head('', null)}
+      <div class="panel"><h3>${first ? jv('はじめる 前{まえ}に', 'Trước khi bắt đầu') : jv('休憩{きゅうけい}', 'Giải lao')}</h3>
+        <p class="note">${first ? jv('時間{じかん}は 科目{かもく}ごとです。はじめると 時間{じかん}が 進{すす}みます。', 'Thời gian tính theo từng môn. Bấm bắt đầu thì đồng hồ chạy.') : jv('おつかれさまです。休憩{きゅうけい}の 時間{じかん}は 止{と}まっています。準備{じゅんび}が できたら はじめましょう。', 'Vất vả rồi! Thời gian đang dừng. Sẵn sàng thì bắt đầu nhé.')}</p>
+        <div class="real-table">${table}</div></div>
+      <div class="panel" id="real-next"><h3>${secName(s, m.sec)}</h3>
+        <div class="secrow"><span>${jv('時間{じかん}', 'Thời gian', true)}</span><b lang="ja">${richHtml(`${fun(s.min)} · ${s.to - s.from}問{もん}`)}</b></div>
+        <div class="label">${jv('時間{じかん}配分{はいぶん}', 'Phân bổ thời gian', true)}</div>${guideRows(s)}</div>
+      <button class="btn primary" type="button" data-act="real-go" id="real-go">${bjv('はじめる', 'Bắt đầu')}</button>
+      <button class="btn" type="button" data-act="ex-home">${bjv('やめる', 'Dừng lại')}</button></div>`;
+  }
+  const left = realLeft(m);
+  const its = ss.items.slice(s.from, s.to);
+  const answeredN = its.filter((x) => ss.answers[x.id] !== undefined).length;
+  const dots = its.map((x, k) => `<button type="button" data-goto="${s.from + k}" class="${ss.answers[x.id] !== undefined ? 'done' : ''} ${s.from + k === ss.i ? 'cur' : ''}" aria-label="問${k + 1}">${k + 1}</button>`).join('');
+  const curT = ss.items[ss.i].type;
+  const guide = `<div class="real-guide" id="real-guide">${s.guide.map(([t, n]) => `<span data-g="${t}" class="${t === curT ? 'here' : ''}" lang="ja">${richHtml(`${TYPE_UI[t][0]} ${fun(n)}`)}</span>`).join('')}</div>`;
+  const it = ss.items[ss.i];
+  const last = m.sec + 1 >= m.sections.length;
+  const confirm = ss.confirm ? `<div class="confirm"><div>${jv(`この 科目{かもく}で まだ ${its.length - answeredN}問{もん} こたえて いません。${last ? '提出{ていしゅつ}' : 'つぎの 科目{かもく}へ 進{すす}み'}ますか？（もどれません）`, `Còn ${its.length - answeredN} câu chưa trả lời. ${last ? 'Nộp bài' : 'Sang môn tiếp theo'}? (Không quay lại được)`)}</div>
+      <div class="row"><button class="btn" type="button" data-act="submit-no">${bjv('つづける', 'Làm tiếp')}</button><button class="btn danger" type="button" data-act="real-end-yes">${last ? bjv('提出{ていしゅつ}する', 'Nộp bài') : bjv('つぎへ 進{すす}む', 'Sang môn tiếp')}</button></div></div>` : '';
+  return `<div class="stack lg" id="real-sec">${head(`<span class="timer ${left < 60000 ? 'low' : ''}" id="timer" aria-label="のこり時間">${fmtTime(left)}</span>`, Math.round(answeredN / its.length * 100))}
+      <div class="real-sec-name">${secName(s, m.sec)} <small lang="ja">${richHtml(`（${m.sec + 1} / ${m.sections.length}）`)}</small></div>
+      ${guide}
+      <div class="dots">${dots}</div>
+      ${renderQuestion(qById(it.id), it, ss.i - s.from, its.length)}
+      <div class="row"><button class="btn" type="button" data-act="mk-prev" ${ss.i <= s.from ? 'disabled' : ''}>${bjv('◀ まえ', 'Trước')}</button><button class="btn" type="button" data-act="mk-next" ${ss.i + 1 >= s.to ? 'disabled' : ''}>${bjv('つぎ ▶', 'Tiếp')}</button></div>
+      ${confirm || `<button class="btn primary" type="button" data-act="real-end" id="real-end"><span><span lang="ja">${richHtml(`${last ? '提出{ていしゅつ}する' : 'この 科目{かもく}を おわる'}（${answeredN} / ${its.length}）`)}</span>${sub(last ? 'Nộp bài' : 'Kết thúc môn này')}</span></button>`}
+    </div>`;
+}
+// 本番形式の けっか: 得点区分ごとの点・基準点・合計（180点）・合格点
+function realResultHtml(r) {
+  const x = r.real;
+  const nm = (p) => session.exam === 'N4' || session.exam === 'N5' ? (p.id === 'gengo' ? REAL_PART_UI45 : REAL_PART_UI[p.id]) : REAL_PART_UI[p.id];
+  const rows = x.parts.map((p) => `<div class="secrow${p.pts !== null && p.pts < p.base ? ' under' : ''}"><span>${jv(nm(p)[0], nm(p)[1], true)}<small lang="ja">${richHtml(` 基準点{きじゅんてん} ${p.base}`)}</small></span><b>${p.pts === null ? '—' : `${p.pts} / ${p.max}`}</b></div>`).join('');
+  const verdict = !x.judged ? `<p class="note">${jv('問題{もんだい}が ない 科目{かもく}が あるので、合格{ごうかく}の 判定{はんてい}は できません。', 'Có môn chưa có câu hỏi nên không thể đánh giá đỗ/trượt.')}</p>`
+    : x.pass ? fbHtml(true, 'real-pass', '', '', false).replace(jv('せいかい！', 'Đúng rồi!'), jv('合格{ごうかく}ライン です！', 'Đạt mức đỗ!'))
+    : `<div class="feedback ng" id="real-pass">${NG_SVG}<span>${jv(x.score < x.passLine ? `合格点{ごうかくてん}（${x.passLine}点{てん}）まで あと ${x.passLine - x.score}点{てん}` : '基準点{きじゅんてん}に とどかない 科目{かもく}が あります', x.score < x.passLine ? `Còn thiếu ${x.passLine - x.score} điểm để đỗ (${x.passLine})` : 'Có môn chưa đạt điểm tối thiểu')}</span></div>`;
+  return `<div class="quiz-q" id="real-result"><div class="label">${jv('本番形式{ほんばんけいしき}の けっか', 'Kết quả thi dạng thật', true)}</div><div class="score" id="score">${x.score} <small>/ 180</small></div><div class="note">${jv(`せいかい ${r.ok} / ${r.total}問{もん}`, `Đúng ${r.ok} / ${r.total} câu`)}</div>${verdict}</div>
+    <div class="panel">${rows}</div>
+    <p class="note">${jv('めやすです。本当{ほんとう}の 試験{しけん}は 問題{もんだい}ごとの 点{てん}が ちがいます（尺度得点{しゃくどとくてん}）。', 'Chỉ là ước tính. Kỳ thi thật tính điểm theo thang điểm riêng.')}</p>`;
 }
 
 function renderExam() { return session ? renderSession() : examView === 'tiles' ? renderTiles() : examView === 'conv' ? renderConv() : renderExamHome(); }
@@ -138094,6 +138361,11 @@ document.addEventListener('input', (e) => {
   if (e.target.id === 'dict-q') { dictQ = e.target.value; dictN = DICT_PAGE; dictOpen = null; const l = $('#dict-list'); if (l) l.innerHTML = dictListHtml(); }
 });
 document.addEventListener('change', (e) => {
+  if (e.target.id === 'goal-exam') { // 試験を変えたら 日も えらび直す（JLPT は いちばん近い日）
+    const ex = e.target.value || null;
+    update(setExamGoal(state, { exam: ex, date: ex && ex.startsWith('jlpt-') ? jlptDates()[0].date : null })); render(); return;
+  }
+  if (e.target.id === 'goal-date') { update(setExamGoal(state, { date: e.target.value || null })); render(); return; }
   if (e.target.id === 'exam-job' && e.target.value) { examSel = 'f-' + e.target.value; examView = 'job'; session = null; render(); }
 });
 
@@ -138152,17 +138424,21 @@ function examClick(b, d) {
     if (ok && !keep) { const i0 = ss.i; autoNext(() => session === ss && !ss.done && ss.i === i0 && ss.picked !== null && tab === 'exam', () => exNext(ss)); }
     return true;
   }
-  if (d.goto !== undefined && ss) { ss.i = +d.goto; showVi = false; return true; }
+  if (d.goto !== undefined && ss) { const g = +d.goto, sc = ss.real && ss.mock.sections[ss.mock.sec]; if (!sc || (g >= sc.from && g < sc.to)) ss.i = g; showVi = false; return true; }
   switch (d.act) {
     case 'mock': startSession('mock', examSel); return true;
+    case 'real': startSession('real', ss && ss.real ? ss.exam : examSel); return true;
+    case 'real-go': ss.mock = realStartSec(ss.mock); ss.i = ss.mock.sections[ss.mock.sec].from; window.scrollTo(0, 0); return true;
+    case 'real-end': { const s = ss.mock.sections[ss.mock.sec]; const n = ss.items.slice(s.from, s.to).filter((x) => ss.answers[x.id] === undefined).length; if (n) ss.confirm = true; else endRealSec(); return true; }
+    case 'real-end-yes': endRealSec(); return true;
     case 'ex-home': if (ss && MIXED[ss.exam]) examView = 'tiles'; session = null; stopTimer(); return true; // 模擬試験を途中でやめたときは記録しない
     case 'tiles': stopAudio(); examView = 'tiles'; return true;
     case 'ex-again': startSession('practice', ss.exam, ss.type); return true;
     case 'ex-next': exNext(ss); return true;
     case 'show-vi': showVi = true; return true;
     case 'show-exp': showExp = true; return true;
-    case 'mk-prev': if (ss.i > 0) ss.i--; showVi = false; return true;
-    case 'mk-next': if (ss.i + 1 < ss.items.length) ss.i++; showVi = false; return true;
+    case 'mk-prev': if (ss.i > (ss.real ? ss.mock.sections[ss.mock.sec].from : 0)) ss.i--; showVi = false; return true; // 本番形式は いまの科目の中だけ
+    case 'mk-next': if (ss.i + 1 < (ss.real ? ss.mock.sections[ss.mock.sec].to : ss.items.length)) ss.i++; showVi = false; return true;
     case 'submit': { const n = ss.items.filter((x) => ss.answers[x.id] === undefined).length; if (n) ss.confirm = true; else finishMock(); return true; }
     case 'submit-no': ss.confirm = false; return true;
     case 'submit-yes': finishMock(); return true;
@@ -138183,6 +138459,8 @@ document.addEventListener('click', (e) => {
   if (d.act === 'inapp-close') { inappClosed = true; try { sessionStorage.setItem('nihongo-viet:inapp-closed', '1'); } catch {} render(); return; }
   if (d.act === 'toggle-stopok') { update(setPrefs(state, { stopOk: !state.stopOk })); render(); return; }
   if (d.act === 'toggle-sfx') { update(setPrefs(state, { sfx: !state.sfx })); render(); if (state.sfx) sfx(true); return; } // ON にしたら1回鳴らす（音の大きさの確認）
+  if (d.act === 'toggle-goal') { update(setExamGoal(state, { on: !(state.examGoal || { on: true }).on })); render(); return; }
+  if (d.goalDate) { update(setExamGoal(state, { date: d.goalDate })); render(); return; }
   if (d.act === 'toggle-quiet') { update(setPrefs(state, { quiet: !state.quiet })); stopAudio(); render(); return; }
   if (d.act && d.act.startsWith('xfer-')) { xferClick(d.act); return; }
   if (d.obLevel) { $('#onboard').dataset.level = d.obLevel; document.querySelectorAll('[data-ob-level]').forEach((x) => x.setAttribute('aria-pressed', x === b)); return; }
@@ -138207,11 +138485,15 @@ document.addEventListener('click', (e) => {
   if ((tab === 'chal' || tab === 'mix') && !d.tab && !['toggle-furi', 'toggle-vi'].includes(d.act)) { const r = chalClick(d); if (r === 'noop') return; if (r) { render(); return; } }
   if (tab === 'rec' && !d.tab && recClick(d)) { render(); return; }
   if (d.home === 'conv') { stopAudio(); tab = 'exam'; session = null; stopTimer(); examView = 'conv'; conv.open = null; render(); return; }
-  if (['ex-home', 'mk-next', 'mk-prev', 'submit-yes'].includes(d.act) || d.goto !== undefined) { stopAudio(); showVideo = false; }
+  if (['ex-home', 'mk-next', 'mk-prev', 'submit-yes', 'real-end-yes', 'real-go'].includes(d.act) || d.goto !== undefined) { stopAudio(); showVideo = false; }
   if (d.act === 'show-video') { showVideo = true; render(); return; }
   if (d.act === 'toggle-furi') { update(setPrefs(state, { furi: !state.furi })); refreshOnboard(); render(); return; }
   if (d.act === 'toggle-vi') { update(setPrefs(state, { vi: !state.vi })); refreshOnboard(); render(); return; }
-  if (d.act === 'listen' || d.act === 'listen-slow') { const it = session && session.items[session.i]; if (it) playListen(qById(it.id), it, d.act === 'listen-slow'); return; }
+  if (d.act === 'listen' || d.act === 'listen-slow') {
+    const it = session && session.items[session.i]; if (!it) return;
+    if (session.real && !session.done) { if (session.played[it.id]) return; session.played[it.id] = true; b.disabled = true; } // 本番形式の聴解は 1回だけ（本番と同じ）
+    playListen(qById(it.id), it, d.act === 'listen-slow'); return;
+  }
   if (d.say) { sayClick(d.say); return; }
   if (d.act === 'hk-open') { hkOpen(d.from === 'exam' ? 'exam' : 'pr'); render(); return; }
   if (d.act === 'gb-good') { gbPlayGood(d.gb); return; } // 注意されたときの こたえ方: 良い答えを聞く（描き直さない）
